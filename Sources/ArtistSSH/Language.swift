@@ -68,25 +68,23 @@ final class LanguageState: ObservableObject {
     }
 }
 
-/// Untermenü "Sprache" für das Menü "ArtistSSH".
-struct LanguageMenu: View {
+/// Einträge des Menüs "Language" in der Menüleiste.
+struct LanguageMenuItems: View {
     @ObservedObject private var language = LanguageState.shared
 
     var body: some View {
-        Menu("Language") {
-            ForEach(AppLanguage.allCases) { lang in
-                Button {
-                    language.select(lang)
-                } label: {
-                    if lang == language.selection {
-                        Label(lang.displayName, systemImage: "checkmark")
-                    } else {
-                        Text(verbatim: lang.displayName)
-                    }
+        ForEach(AppLanguage.allCases) { lang in
+            Button {
+                language.select(lang)
+            } label: {
+                if lang == language.selection {
+                    Label(lang.displayName, systemImage: "checkmark")
+                } else {
+                    Text(verbatim: lang.displayName)
                 }
             }
+            // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
+            .disabled(AppEnvironment.isCustomDataDir)
         }
-        // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
-        .disabled(AppEnvironment.isCustomDataDir)
     }
 }

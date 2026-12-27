@@ -12,8 +12,8 @@ struct ArtistSSHApp: App {
         }
         .defaultSize(width: 820, height: 620)
         .commands {
-            // Menü "ArtistSSH" › Sprache
-            CommandGroup(after: .appSettings) { LanguageMenu() }
+            // Eigenes Menü "Language" in der Menüleiste
+            CommandMenu("Language") { LanguageMenuItems() }
         }
 
         Window("Designs", id: "designs") {
