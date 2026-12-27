@@ -208,7 +208,6 @@ struct SettingsFooter: View {
     @AppStorage(TerminalApp.defaultsKey, store: AppEnvironment.defaults) private var terminal = TerminalApp.terminal.rawValue
     @StateObject private var login = LoginItemState()
     @StateObject private var sshInfo = SSHClientInfo()
-    @ObservedObject private var language = LanguageState.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -246,18 +245,6 @@ struct SettingsFooter: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Language")
-                    .foregroundStyle(.secondary)
-                Picker("Language", selection: Binding(get: { language.selection },
-                                                      set: { language.select($0) })) {
-                    ForEach(AppLanguage.allCases) { Text(verbatim: $0.displayName).tag($0) }
-                }
-                .labelsHidden()
-                .frame(width: Self.popupWidth(for: language.selection.displayName))
-            }
-            // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
-            .disabled(AppEnvironment.isCustomDataDir)
             Toggle("Launch at login", isOn: $login.enabled)
                 .fixedSize()
                 .onChange(of: login.enabled) { _, on in
@@ -292,8 +279,7 @@ struct SettingsFooter: View {
     static let minimumWidth: CGFloat = {
         func width(_ s: String) -> CGFloat { textWidth(s) }
         let toggle = width(String(localized: "Launch at login")) + 22
-        let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0,
-                         width(String(localized: "Language")), AppLanguage.allCases.map { popupWidth(for: $0.displayName) }.max() ?? 0)
+        let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0)
         return max(170, max(toggle, picker) + 2 * padding + 16)
     }()
 }
