@@ -108,3 +108,9 @@
 "Delete group “%@”?" = "Gruppe „%@“ löschen?";
 "Delete Group" = "Gruppe löschen";
 "Its %lld connection(s) will be moved to “%@”." = "Die %lld Verbindung(en) darin werden nach „%@“ verschoben.";
+"Language" = "Sprache";
+"System Language" = "Systemsprache";
+"Change Language" = "Sprache ändern";
+"Restart Now" = "Jetzt neu starten";
+"Later" = "Später";
+"The new language is used after ArtistSSH restarts." = "Die neue Sprache gilt nach einem Neustart von ArtistSSH.";

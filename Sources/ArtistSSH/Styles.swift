@@ -14,3 +14,22 @@ extension View {
     }
 }
 
+
+/// Optionaler eigener Datenordner (Start mit `--data-dir <Pfad>`), z.B. für Screenshots mit
+/// Beispieldaten. Dann werden auch Einstellungen getrennt gespeichert.
+enum AppEnvironment {
+    static let customDataDir: URL? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "--data-dir"), i + 1 < args.count else { return nil }
+        return URL(fileURLWithPath: (args[i + 1] as NSString).expandingTildeInPath, isDirectory: true)
+    }()
+
+    static var isCustomDataDir: Bool { customDataDir != nil }
+
+    static let defaults: UserDefaults = {
+        if isCustomDataDir, let suite = UserDefaults(suiteName: "io.github.hrkuenstler.artistssh.custom-data") {
+            return suite
+        }
+        return .standard
+    }()
+}

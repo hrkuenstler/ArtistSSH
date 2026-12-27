@@ -205,9 +205,10 @@ struct ManagerView: View {
 }
 
 struct SettingsFooter: View {
-    @AppStorage(TerminalApp.defaultsKey) private var terminal = TerminalApp.terminal.rawValue
+    @AppStorage(TerminalApp.defaultsKey, store: AppEnvironment.defaults) private var terminal = TerminalApp.terminal.rawValue
     @StateObject private var login = LoginItemState()
     @StateObject private var sshInfo = SSHClientInfo()
+    @StateObject private var language = LanguageState()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -245,6 +246,27 @@ struct SettingsFooter: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Language")
+                    .foregroundStyle(.secondary)
+                Picker("Language", selection: $language.selection) {
+                    ForEach(AppLanguage.allCases) { Text(verbatim: $0.displayName).tag($0) }
+                }
+                .labelsHidden()
+                .frame(width: Self.popupWidth(for: language.selection.displayName))
+                .onChange(of: language.selection) { _, newValue in
+                    newValue.apply()
+                    language.askRestart = true
+                }
+            }
+            // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
+            .disabled(AppEnvironment.isCustomDataDir)
+            .alert("Change Language", isPresented: $language.askRestart) {
+                Button("Restart Now") { AppLanguage.relaunch() }
+                Button("Later", role: .cancel) {}
+            } message: {
+                Text("The new language is used after ArtistSSH restarts.")
+            }
             Toggle("Launch at login", isOn: $login.enabled)
                 .fixedSize()
                 .onChange(of: login.enabled) { _, on in
@@ -279,7 +301,8 @@ struct SettingsFooter: View {
     static let minimumWidth: CGFloat = {
         func width(_ s: String) -> CGFloat { textWidth(s) }
         let toggle = width(String(localized: "Launch at login")) + 22
-        let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0)
+        let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0,
+                         width(String(localized: "Language")), AppLanguage.allCases.map { popupWidth(for: $0.displayName) }.max() ?? 0)
         return max(170, max(toggle, picker) + 2 * padding + 16)
     }()
 }

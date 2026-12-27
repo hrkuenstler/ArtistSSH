@@ -25,7 +25,8 @@ launch.
 - Opens connections in Terminal, iTerm2, Ghostty, kitty, WezTerm or Alacritty; only
   installed terminals are offered. The ssh client in use (path and version) is shown.
 - Option "Launch at login"
-- Localized in English (en-US) and German (de-DE); follows the macOS system language
+- Localized in English (en-US) and German (de-DE); follows the macOS system language or the
+  language chosen in the app (applies after a restart)
 
 ### Designs
 
@@ -60,6 +61,7 @@ Only the Xcode Command Line Tools are required (`xcode-select --install`).
 make install   # builds, copies to /Applications and launches
 make run       # builds and launches from build/
 make release   # builds build/ArtistSSH-<version>-arm64.zip (+ .sha256)
+scripts/demo.sh   # launches the installed app with sample data (docs/demo), in English
 make clean
 swift scripts/make-icon.swift   # regenerate the app icon (Resources/AppIcon.icns)
 ```

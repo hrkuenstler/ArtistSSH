@@ -16,25 +16,30 @@ final class BookmarkStore: ObservableObject {
 
     /// Globales Standard-Design für Verbindungen ohne eigene Zuordnung.
     @Published var defaultDesignID: String {
-        didSet { UserDefaults.standard.set(defaultDesignID, forKey: "defaultDesign") }
+        didSet { AppEnvironment.defaults.set(defaultDesignID, forKey: "defaultDesign") }
     }
 
     let fileURL: URL
     let designsURL: URL
 
     init() {
-        Self.migrateDefaults()
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = support.appendingPathComponent("ArtistSSH", isDirectory: true)
-        // Daten der Vorversion ("SSHManager") übernehmen
-        let oldDir = support.appendingPathComponent("SSHManager", isDirectory: true)
-        if !FileManager.default.fileExists(atPath: dir.path), FileManager.default.fileExists(atPath: oldDir.path) {
-            try? FileManager.default.moveItem(at: oldDir, to: dir)
+        let dir: URL
+        if let custom = AppEnvironment.customDataDir {
+            dir = custom
+        } else {
+            Self.migrateDefaults()
+            dir = support.appendingPathComponent("ArtistSSH", isDirectory: true)
+            // Daten der Vorversion ("SSHManager") übernehmen
+            let oldDir = support.appendingPathComponent("SSHManager", isDirectory: true)
+            if !FileManager.default.fileExists(atPath: dir.path), FileManager.default.fileExists(atPath: oldDir.path) {
+                try? FileManager.default.moveItem(at: oldDir, to: dir)
+            }
         }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("bookmarks.json")
         designsURL = dir.appendingPathComponent("designs.json")
-        defaultDesignID = UserDefaults.standard.string(forKey: "defaultDesign") ?? TerminalDesign.standardID
+        defaultDesignID = AppEnvironment.defaults.string(forKey: "defaultDesign") ?? TerminalDesign.standardID
 
         if let data = try? Data(contentsOf: designsURL),
            let list = try? JSONDecoder().decode([TerminalDesign].self, from: data) {
@@ -44,7 +49,7 @@ final class BookmarkStore: ObservableObject {
         if let data = try? Data(contentsOf: fileURL),
            let list = try? JSONDecoder().decode([Bookmark].self, from: data) {
             bookmarks = list
-        } else if FileManager.default.fileExists(atPath: LegacyImporter.defaultURL.path) {
+        } else if !AppEnvironment.isCustomDataDir, LegacyImporter.isAvailable {
             // Erster Start: vorhandene Bookmarks der Vorgänger-App automatisch übernehmen.
             bookmarks = (try? LegacyImporter.load()) ?? []
         }

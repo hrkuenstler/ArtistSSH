@@ -38,7 +38,7 @@ enum TerminalApp: String, CaseIterable, Identifiable {
 
     /// Gewähltes Terminal; ist es nicht (mehr) installiert, wird Terminal.app verwendet.
     static var current: TerminalApp {
-        if let saved = TerminalApp(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? ""),
+        if let saved = TerminalApp(rawValue: AppEnvironment.defaults.string(forKey: defaultsKey) ?? ""),
            saved == .terminal || saved.isInstalled {
             return saved
         }

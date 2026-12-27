@@ -1,0 +1,5 @@
+[
+  { "id": "6F1D2A10-0000-4000-8000-0000000000D1", "name": "Solarized Dark", "keepProfile": false, "baseProfile": "",
+    "background": "#002B36", "text": "#839496", "bold": "#93A1A1", "cursor": "#93A1A1",
+    "fontName": "Menlo-Regular", "fontSize": 13, "columns": 140, "rows": 40 }
+]
