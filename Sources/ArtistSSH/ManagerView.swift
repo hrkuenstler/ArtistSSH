@@ -309,17 +309,20 @@ struct BookmarkEditor: View {
             }
             Section("Terminal Window") {
                 Picker("Design", selection: $bookmark.designID) {
-                    HStack {
-                        ThemeSwatch(background: hexValue(store.defaultDesign.background),
-                                    text: hexValue(store.defaultDesign.text))
+                    // Menüeinträge können nur Text und Bild darstellen → Farbvorschau als Bild
+                    Label {
                         Text("Default (\(store.defaultDesign.name))")
+                    } icon: {
+                        Image(nsImage: ThemeSwatch.image(background: hexValue(store.defaultDesign.background),
+                                                         text: hexValue(store.defaultDesign.text)))
                     }
                     .tag("")
                     Divider()
                     ForEach(store.allDesigns) { d in
-                        HStack {
-                            ThemeSwatch(background: hexValue(d.background), text: hexValue(d.text))
-                            Text(d.name)
+                        Label {
+                            Text(verbatim: d.name)
+                        } icon: {
+                            Image(nsImage: ThemeSwatch.image(background: hexValue(d.background), text: hexValue(d.text)))
                         }
                         .tag(d.id)
                     }
@@ -450,6 +453,34 @@ struct ThemeSwatch: View {
     static func color(_ hex: UInt32) -> Color {
         Color(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255,
               blue: Double(hex & 0xff) / 255)
+    }
+
+    static func nsColor(_ hex: UInt32) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
+                blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+    }
+
+    /// Farbvorschau als Bild, z.B. für Menüeinträge (die keine eigenen Views darstellen).
+    static func image(background: UInt32, text: UInt32) -> NSImage {
+        let image = NSImage(size: NSSize(width: 22, height: 14), flipped: false) { rect in
+            let path = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 3, yRadius: 3)
+            nsColor(background).setFill()
+            path.fill()
+            NSColor.separatorColor.setStroke()
+            path.lineWidth = 0.5
+            path.stroke()
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedSystemFont(ofSize: 9, weight: .bold),
+                .foregroundColor: nsColor(text),
+            ]
+            let label = "Aa" as NSString
+            let size = label.size(withAttributes: attrs)
+            label.draw(at: NSPoint(x: (rect.width - size.width) / 2, y: (rect.height - size.height) / 2),
+                       withAttributes: attrs)
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 }
 
