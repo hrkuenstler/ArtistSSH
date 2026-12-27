@@ -3,6 +3,9 @@
 #   build/ArtistSSH-<Version>-arm64.dmg
 # Opening it shows a window with the app and a link to Applications to drag it onto, plus a
 # link that opens System Settings › Privacy & Security ("Open Anyway" on first launch).
+# That link points to the system's Security.prefPane: opening a prefPane shows its pane in
+# System Settings. (A .webloc with an x-apple.systempreferences URL cannot be opened by Finder,
+# and a script would be blocked by Gatekeeper like the app.)
 # The window layout is set via Finder (macOS may ask once to allow controlling Finder).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,8 +25,8 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-LINK="Privacy & Security.webloc"
-swift scripts/make-dmg-link.swift "$STAGE/$LINK"
+LINK="Privacy & Security"
+ln -s /System/Library/PreferencePanes/Security.prefPane "$STAGE/$LINK"
 mkdir "$STAGE/.background"
 swift scripts/make-dmg-background.swift "$STAGE/.background"
 tiffutil -cathidpicheck "$STAGE/.background/background.png" "$STAGE/.background/background@2x.png" \
@@ -52,7 +55,6 @@ tell application "Finder"
         set position of item "ArtistSSH.app" of container window to {165, 140}
         set position of item "Applications" of container window to {495, 140}
         set position of item "$LINK" of container window to {150, 385}
-        set extension hidden of item "$LINK" to true
         update without registering applications
         delay 1
         close

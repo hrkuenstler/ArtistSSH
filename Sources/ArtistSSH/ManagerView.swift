@@ -173,10 +173,9 @@ struct ManagerView: View {
             Label("Connect", systemImage: "play.fill")
                 .labelStyle(.titleAndIcon)
         }
-        .buttonStyle(.borderedProminent)
-        // Fixed dark tint: older SDKs ignore the tint and draw it dark anyway, newer SDKs
-        // (Xcode 26.3) would otherwise use the blue accent color
-        .tint(Color(white: 0.18))
+        // Plain bordered button: borderedProminent looks different per SDK (blue accent color
+        // with Xcode 26.3, uncolored with the Command Line Tools)
+        .buttonStyle(.bordered)
         .controlSize(.large)
         .disabled(ui.selection == nil)
         .keyboardShortcut(.return, modifiers: .command)
