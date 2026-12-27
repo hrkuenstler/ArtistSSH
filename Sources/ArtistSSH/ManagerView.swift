@@ -62,6 +62,12 @@ struct ManagerView: View {
             } else {
                 ToolbarItem(placement: .navigation) { titleAndConnect }
             }
+            // Flexibler Abstand: übrige Knöpfe rechts
+            if #available(macOS 26.0, *) {
+                ToolbarSpacer(.flexible)
+            } else {
+                ToolbarItem { Spacer() }
+            }
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
                     Label("New", systemImage: "plus")
