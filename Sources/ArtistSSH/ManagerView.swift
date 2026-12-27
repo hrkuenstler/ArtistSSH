@@ -82,13 +82,32 @@ struct ManagerView: View {
         } message: {
             Text(ui.importMessage ?? "")
         }
+        .confirmationDialog(
+            Text("Delete “\(store.bookmarks.first { $0.id == ui.pendingDelete }?.name ?? "")”?"),
+            isPresented: Binding(get: { ui.pendingDelete != nil },
+                                 set: { if !$0 { ui.pendingDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let id = ui.pendingDelete { performDelete(id) }
+                ui.pendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { ui.pendingDelete = nil }
+        } message: {
+            Text("This cannot be undone.")
+        }
     }
 
     private var currentGroup: String? {
         store.bookmarks.first(where: { $0.id == ui.selection })?.group
     }
 
+    /// Fragt vor dem Löschen nach (siehe confirmationDialog).
     private func delete(_ id: UUID) {
+        ui.pendingDelete = id
+    }
+
+    private func performDelete(_ id: UUID) {
         store.delete(id)
         if ui.selection == id { ui.selection = nil }
     }
@@ -281,6 +300,7 @@ struct BookmarkEditor: View {
 
 @MainActor
 final class ManagerUIState: ObservableObject {
+    @Published var pendingDelete: UUID?
     @Published var selection: UUID?
     @Published var importMessage: String?
 }

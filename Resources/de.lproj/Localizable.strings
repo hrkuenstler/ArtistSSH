@@ -89,3 +89,7 @@
 "Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty." = "Es werden nur installierte Terminals angezeigt. Unterstützt: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.";
 "No ssh client found" = "Kein ssh-Client gefunden";
 "%@ could not be started:\n%@" = "%@ konnte nicht gestartet werden:\n%@";
+"Delete “%@”?" = "„%@“ löschen?";
+"This cannot be undone." = "Das lässt sich nicht rückgängig machen.";
+"Cancel" = "Abbrechen";
+"Connections using this design will switch to the default design. This cannot be undone." = "Verbindungen mit diesem Design verwenden danach das Standard-Design. Das lässt sich nicht rückgängig machen.";

@@ -3,6 +3,7 @@ import AppKit
 
 @MainActor
 final class DesignsUIState: ObservableObject {
+    @Published var pendingDelete: String?
     @Published var selection: String? = TerminalDesign.standardID
 }
 
@@ -82,6 +83,20 @@ struct DesignsView: View {
                 .help("Opens a terminal window with this design")
             }
         }
+        .confirmationDialog(
+            Text("Delete “\(store.designs.first { $0.id == ui.pendingDelete }?.name ?? "")”?"),
+            isPresented: Binding(get: { ui.pendingDelete != nil },
+                                 set: { if !$0 { ui.pendingDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let id = ui.pendingDelete { performDelete(id) }
+                ui.pendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { ui.pendingDelete = nil }
+        } message: {
+            Text("Connections using this design will switch to the default design. This cannot be undone.")
+        }
     }
 
     private var selectedDesign: TerminalDesign {
@@ -110,18 +125,20 @@ struct DesignsView: View {
             Button("Make Default") { store.defaultDesignID = d.id }
             if !d.isBuiltIn {
                 Divider()
-                Button("Delete", role: .destructive) {
-                    store.deleteDesign(d.id)
-                    if ui.selection == d.id { ui.selection = TerminalDesign.standardID }
-                }
+                Button("Delete", role: .destructive) { ui.pendingDelete = d.id }
             }
         }
     }
 
+    /// Fragt vor dem Löschen nach (siehe confirmationDialog).
     private func deleteSelected() {
         guard let id = ui.selection, !selectedDesign.isBuiltIn else { return }
+        ui.pendingDelete = id
+    }
+
+    private func performDelete(_ id: String) {
         store.deleteDesign(id)
-        ui.selection = TerminalDesign.standardID
+        if ui.selection == id { ui.selection = TerminalDesign.standardID }
     }
 }
 
