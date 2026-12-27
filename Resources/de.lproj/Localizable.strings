@@ -86,3 +86,6 @@
 "Used by %lld connection(s)" = "Von %lld Verbindung(en) verwendet";
 "User" = "Benutzer";
 "Window Size" = "Fenstergröße";
+"Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty." = "Es werden nur installierte Terminals angezeigt. Unterstützt: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.";
+"No ssh client found" = "Kein ssh-Client gefunden";
+"%@ could not be started:\n%@" = "%@ konnte nicht gestartet werden:\n%@";

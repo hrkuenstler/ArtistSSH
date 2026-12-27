@@ -104,12 +104,29 @@ struct ManagerView: View {
 struct SettingsFooter: View {
     @AppStorage(TerminalApp.defaultsKey) private var terminal = TerminalApp.terminal.rawValue
     @StateObject private var login = LoginItemState()
+    @StateObject private var sshInfo = SSHClientInfo()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
             Picker("Open in", selection: $terminal) {
-                ForEach(TerminalApp.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
+            }
+            .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
+            .onAppear {
+                // Gespeichertes Terminal nicht mehr installiert → Terminal.app
+                terminal = TerminalApp.current.rawValue
+            }
+            if let ssh = sshInfo.client {
+                Text(verbatim: "ssh: \(ssh)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .textSelection(.enabled)
+            } else if sshInfo.checked {
+                Label("No ssh client found", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
             }
             Toggle("Launch at login", isOn: $login.enabled)
                 .onChange(of: login.enabled) { _, on in
@@ -226,6 +243,43 @@ struct BookmarkEditor: View {
 final class ManagerUIState: ObservableObject {
     @Published var selection: UUID?
     @Published var importMessage: String?
+}
+
+/// Ermittelt über die Login-Shell, welcher ssh-Client verwendet wird (Pfad und Version).
+@MainActor
+final class SSHClientInfo: ObservableObject {
+    @Published var client: String?
+    @Published var checked = false
+
+    init() {
+        Task.detached {
+            let result = Self.detect()
+            await MainActor.run {
+                self.client = result
+                self.checked = true
+            }
+        }
+    }
+
+    nonisolated private static func detect() -> String? {
+        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: shell)
+        p.arguments = ["-lc", "command -v ssh && ssh -V 2>&1"]
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        p.standardError = Pipe()
+        do { try p.run() } catch { return nil }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        guard p.terminationStatus == 0 else { return nil }
+        let lines = String(decoding: data, as: UTF8.self)
+            .split(whereSeparator: \.isNewline).map(String.init)
+        guard let path = lines.first(where: { $0.hasPrefix("/") }) else { return nil }
+        let version = lines.last(where: { !$0.hasPrefix("/") })?
+            .split(separator: ",").first.map(String.init) ?? ""
+        return version.isEmpty ? path : "\(path) · \(version)"
+    }
 }
 
 @MainActor

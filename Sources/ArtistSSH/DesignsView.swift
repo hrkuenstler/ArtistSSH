@@ -72,7 +72,7 @@ struct DesignsView: View {
                 .help("Use as the default design for all connections without their own assignment")
 
                 Button {
-                    Launcher.run(DesignPreview.sampleCommand, appearance: selectedDesign.appearance(title: selectedDesign.name))
+                    Launcher.run(DesignPreview.sampleCommand, appearance: selectedDesign.appearance(title: selectedDesign.name), keepOpen: true)
                 } label: {
                     Label("Test in Terminal", systemImage: "play.rectangle")
                 }

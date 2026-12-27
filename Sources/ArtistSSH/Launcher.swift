@@ -3,15 +3,50 @@ import AppKit
 enum TerminalApp: String, CaseIterable, Identifiable {
     case terminal = "Terminal"
     case iterm = "iTerm"
+    case ghostty = "Ghostty"
+    case kitty = "kitty"
+    case wezterm = "WezTerm"
+    case alacritty = "Alacritty"
     var id: String { rawValue }
 
+    var displayName: String { self == .iterm ? "iTerm2" : rawValue }
+
+    private var bundleIDs: [String] {
+        switch self {
+        case .terminal: ["com.apple.Terminal"]
+        case .iterm: ["com.googlecode.iterm2"]
+        case .ghostty: ["com.mitchellh.ghostty"]
+        case .kitty: ["net.kovidgoyal.kitty"]
+        case .wezterm: ["com.github.wez.wezterm"]
+        case .alacritty: ["org.alacritty", "io.alacritty"]
+        }
+    }
+
+    /// Installierte App, gefunden über die Bundle-ID; nil = nicht installiert.
+    var appURL: URL? {
+        bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+    }
+
+    var isInstalled: Bool { appURL != nil }
+
+    /// Nur die installierten Terminals (Terminal.app ist immer dabei).
+    static var installed: [TerminalApp] {
+        allCases.filter { $0 == .terminal || $0.isInstalled }
+    }
+
     static let defaultsKey = "terminalApp"
+
+    /// Gewähltes Terminal; ist es nicht (mehr) installiert, wird Terminal.app verwendet.
     static var current: TerminalApp {
-        TerminalApp(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .terminal
+        if let saved = TerminalApp(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? ""),
+           saved == .terminal || saved.isInstalled {
+            return saved
+        }
+        return .terminal
     }
 }
 
-/// Startet ssh in Terminal.app oder iTerm2 über AppleScript.
+/// Startet ssh in Terminal.app/iTerm2 (AppleScript) oder in Ghostty, kitty, WezTerm, Alacritty (Kommandozeile).
 @MainActor
 enum Launcher {
     static func connect(_ bookmark: Bookmark, design: TerminalDesign) {
@@ -19,15 +54,23 @@ enum Launcher {
             showError(String(localized: "No host is set for “\(bookmark.name)”."))
             return
         }
-        run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""))
+        run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""),
+            keepOpen: !bookmark.closeOnExit)
     }
 
-    static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance()) {
+    /// keepOpen: nur für Terminals ohne AppleScript – startet nach dem Befehl eine Login-Shell,
+    /// damit das Fenster offen bleibt.
+    static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance(), keepOpen: Bool = false) {
+        let app = TerminalApp.current
+        if app != .terminal && app != .iterm {
+            launchDirect(app, command: command, appearance: a, keepOpen: keepOpen)
+            return
+        }
         let cmd = escape(command)
         let prof = escape(a.profile.trimmingCharacters(in: .whitespaces))
         let source: String
 
-        switch TerminalApp.current {
+        switch app {
         case .terminal:
             var settings: [String] = []
             if !prof.isEmpty { settings.append("set current settings of t to settings set \"\(prof)\"") }
@@ -86,14 +129,86 @@ enum Launcher {
                 end tell
             end tell
             """
+        default:
+            return
         }
 
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)
         if let error {
             let msg = error[NSAppleScript.errorMessage] as? String ?? "\(error)"
-            let app = TerminalApp.current.rawValue
-            showError(String(localized: "The terminal could not be opened:\n\(msg)\n\nCheck System Settings › Privacy & Security › Automation to make sure ArtistSSH is allowed to control \(app)."))
+            let appName = app.displayName
+            showError(String(localized: "The terminal could not be opened:\n\(msg)\n\nCheck System Settings › Privacy & Security › Automation to make sure ArtistSSH is allowed to control \(appName)."))
+        }
+    }
+
+    /// Startet Terminals ohne AppleScript über `open -na <App> --args …`.
+    private static func launchDirect(_ app: TerminalApp, command: String, appearance a: TerminalAppearance, keepOpen: Bool) {
+        guard let url = app.appURL else { return }
+        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
+        let script = keepOpen ? command + "; exec \(shellQuote(shell)) -l" : command
+        let run = [shell, "-lc", script]
+        let font = a.fontName.trimmingCharacters(in: .whitespaces)
+        let family = font.isEmpty ? "" : (NSFont(name: font, size: 12)?.familyName ?? font)
+        var args: [String] = []
+
+        switch app {
+        case .ghostty:
+            if !a.title.isEmpty { args.append("--title=\(a.title)") }
+            if let c = a.colors {
+                args += ["--background=\(hexString(c.background))", "--foreground=\(hexString(c.text))",
+                         "--cursor-color=\(hexString(c.cursor))"]
+            }
+            if !family.isEmpty { args.append("--font-family=\(family)") }
+            if a.fontSize > 0 { args.append("--font-size=\(a.fontSize)") }
+            if a.columns > 0 { args.append("--window-width=\(a.columns)") }
+            if a.rows > 0 { args.append("--window-height=\(a.rows)") }
+            args += ["-e"] + run
+        case .kitty:
+            if !a.title.isEmpty { args += ["--title", a.title] }
+            if let c = a.colors {
+                args += ["-o", "background=\(hexString(c.background))", "-o", "foreground=\(hexString(c.text))",
+                         "-o", "cursor=\(hexString(c.cursor))"]
+            }
+            if !family.isEmpty { args += ["-o", "font_family=\(family)"] }
+            if a.fontSize > 0 { args += ["-o", "font_size=\(a.fontSize)"] }
+            if a.columns > 0 && a.rows > 0 {
+                args += ["-o", "remember_window_size=no",
+                         "-o", "initial_window_width=\(a.columns)c", "-o", "initial_window_height=\(a.rows)c"]
+            }
+            args += run
+        case .alacritty:
+            if !a.title.isEmpty { args += ["--title", a.title] }
+            if let c = a.colors {
+                args += ["-o", "colors.primary.background=\"\(hexString(c.background))\"",
+                         "-o", "colors.primary.foreground=\"\(hexString(c.text))\"",
+                         "-o", "colors.cursor.cursor=\"\(hexString(c.cursor))\""]
+            }
+            if !family.isEmpty { args += ["-o", "font.normal.family=\"\(family)\""] }
+            if a.fontSize > 0 { args += ["-o", "font.size=\(a.fontSize).0"] }
+            if a.columns > 0 && a.rows > 0 {
+                args += ["-o", "window.dimensions.columns=\(a.columns)", "-o", "window.dimensions.lines=\(a.rows)"]
+            }
+            args += ["-e"] + run
+        case .wezterm:
+            if let c = a.colors {
+                args += ["--config", "colors={background=\"\(hexString(c.background))\",foreground=\"\(hexString(c.text))\",cursor_bg=\"\(hexString(c.cursor))\"}"]
+            }
+            if a.fontSize > 0 { args += ["--config", "font_size=\(a.fontSize).0"] }
+            if a.columns > 0 { args += ["--config", "initial_cols=\(a.columns)"] }
+            if a.rows > 0 { args += ["--config", "initial_rows=\(a.rows)"] }
+            args += ["start", "--"] + run
+        case .terminal, .iterm:
+            return
+        }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        process.arguments = ["-na", url.path, "--args"] + args
+        do {
+            try process.run()
+        } catch {
+            showError(String(localized: "\(app.displayName) could not be started:\n\(error.localizedDescription)"))
         }
     }
 

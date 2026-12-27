@@ -19,7 +19,9 @@ automatisch übernommen.
   weitere ssh-Optionen, Befehl nach Login
 - Vorschau der erzeugten `ssh`-Kommandozeile mit Kopieren-Knopf
 - Hosts aus `~/.ssh/config` erscheinen zusätzlich im Menü
-- Auswahl Terminal oder iTerm, Option „Bei Anmeldung starten“
+- Öffnet Verbindungen in Terminal, iTerm2, Ghostty, kitty, WezTerm oder Alacritty; angeboten
+  werden nur installierte Terminals. Der verwendete ssh-Client (Pfad und Version) wird angezeigt.
+- Option „Bei Anmeldung starten“
 - Auf Englisch (en-US) und Deutsch (de-DE), richtet sich nach der Systemsprache von macOS
 
 ### Designs
@@ -60,7 +62,9 @@ make clean
 swift scripts/make-icon.swift   # App-Icon neu erzeugen (Resources/AppIcon.icns)
 ```
 
-Beim ersten Verbinden fragt macOS, ob ArtistSSH Terminal bzw. iTerm steuern darf.
+Beim ersten Verbinden fragt macOS, ob ArtistSSH Terminal bzw. iTerm2 steuern darf.
+Ghostty, kitty, WezTerm und Alacritty werden über Kommandozeilen-Optionen gestartet;
+Terminal-Profile (Basis-Profil) gelten nur für Terminal und iTerm2.
 Das lässt sich unter Systemeinstellungen › Datenschutz & Sicherheit › Automation ändern.
 
 ## Daten

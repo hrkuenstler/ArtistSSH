@@ -19,7 +19,9 @@ launch.
   additional ssh options, command after login
 - Preview of the generated `ssh` command line with a copy button
 - Hosts from `~/.ssh/config` are listed in the menu as well
-- Choice of Terminal or iTerm, option "Launch at login"
+- Opens connections in Terminal, iTerm2, Ghostty, kitty, WezTerm or Alacritty; only
+  installed terminals are offered. The ssh client in use (path and version) is shown.
+- Option "Launch at login"
 - Localized in English (en-US) and German (de-DE); follows the macOS system language
 
 ### Designs
@@ -59,7 +61,9 @@ make clean
 swift scripts/make-icon.swift   # regenerate the app icon (Resources/AppIcon.icns)
 ```
 
-On the first connection macOS asks whether ArtistSSH may control Terminal or iTerm.
+On the first connection macOS asks whether ArtistSSH may control Terminal or iTerm2.
+Ghostty, kitty, WezTerm and Alacritty are started via command-line options; Terminal
+profiles (base profile) only apply to Terminal and iTerm2.
 You can change this under System Settings › Privacy & Security › Automation.
 
 ## Data
