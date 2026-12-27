@@ -12,7 +12,7 @@ struct Bookmark: Identifiable, Codable, Hashable {
     var identityFile = ""
     /// One forward per line, e.g. "L 8080:localhost:80", "R 9000:localhost:9000", "D 1080".
     var forwards = ""
-    /// Additional ssh options, passed through unchanged, e.g. "-A -o ServerAliveInterval=30".
+    /// Additional ssh options, passed through unchanged, e.g. "-o ServerAliveInterval=30".
     var extraOptions = ""
     /// Command run after login (optional, forces -t).
     var remoteCommand = ""
@@ -58,6 +58,12 @@ struct Bookmark: Identifiable, Codable, Hashable {
         return u.isEmpty ? h : "\(u)@\(h)"
     }
 
+    /// true if host or user starts with "-": ssh would read it as an option
+    /// (e.g. "-oProxyCommand=…" runs a local command), so such connections are refused.
+    var hasUnsafeTarget: Bool {
+        [host, user].contains { $0.trimmingCharacters(in: .whitespaces).hasPrefix("-") }
+    }
+
     /// The complete shell command line run in the terminal.
     var commandLine: String {
         var parts = ["ssh"]
@@ -78,7 +84,8 @@ struct Bookmark: Identifiable, Codable, Hashable {
         if !extra.isEmpty { parts.append(extra) }
         let cmd = remoteCommand.trimmingCharacters(in: .whitespacesAndNewlines)
         if !cmd.isEmpty { parts.append("-t") }
-        parts.append(shellQuote(target))
+        // "--" ends the options: the target is never read as an option
+        parts += ["--", shellQuote(target)]
         if !cmd.isEmpty { parts.append(shellQuote(cmd)) }
         let line = parts.joined(separator: " ")
         return closeOnExit ? line + "; exit" : line

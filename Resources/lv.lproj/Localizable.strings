@@ -33,7 +33,7 @@
 "Designs…" = "Dizaini…";
 "Duplicate" = "Dublēt";
 "Duplicate and Edit" = "Dublēt un rediģēt";
-"e.g. -A -o ServerAliveInterval=30" = "piem., -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "piem., -o ServerAliveInterval=30";
 "Edit Designs…" = "Rediģēt dizainus…";
 "Font" = "Fonts";
 "Font name" = "Fonta nosaukums";
@@ -114,3 +114,4 @@
 "Restart Now" = "Restartēt tagad";
 "Later" = "Vēlāk";
 "The new language is used after ArtistSSH restarts." = "Jaunā valoda tiks izmantota pēc ArtistSSH restartēšanas.";
+"Host and user must not start with “-”." = "Resursdators un lietotājs nedrīkst sākties ar „-”.";

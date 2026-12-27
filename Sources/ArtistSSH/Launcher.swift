@@ -54,6 +54,10 @@ enum Launcher {
             showError(String(localized: "No host is set for “\(bookmark.name)”."))
             return
         }
+        guard !bookmark.hasUnsafeTarget else {
+            showError(String(localized: "Host and user must not start with “-”."))
+            return
+        }
         run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""),
             keepOpen: !bookmark.closeOnExit)
     }

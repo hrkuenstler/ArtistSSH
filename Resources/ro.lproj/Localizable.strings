@@ -33,7 +33,7 @@
 "Designs…" = "Designuri…";
 "Duplicate" = "Duplică";
 "Duplicate and Edit" = "Duplică și editează";
-"e.g. -A -o ServerAliveInterval=30" = "de ex. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "de ex. -o ServerAliveInterval=30";
 "Edit Designs…" = "Editează designurile…";
 "Font" = "Font";
 "Font name" = "Numele fontului";
@@ -114,3 +114,4 @@
 "Restart Now" = "Repornește acum";
 "Later" = "Mai târziu";
 "The new language is used after ArtistSSH restarts." = "Noua limbă va fi folosită după repornirea ArtistSSH.";
+"Host and user must not start with “-”." = "Gazda și utilizatorul nu pot începe cu „-”.";

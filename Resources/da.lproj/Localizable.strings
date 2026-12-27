@@ -33,7 +33,7 @@
 "Designs…" = "Designs…";
 "Duplicate" = "Dupliker";
 "Duplicate and Edit" = "Dupliker og rediger";
-"e.g. -A -o ServerAliveInterval=30" = "f.eks. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "f.eks. -o ServerAliveInterval=30";
 "Edit Designs…" = "Rediger designs…";
 "Font" = "Skrift";
 "Font name" = "Skriftnavn";
@@ -114,3 +114,4 @@
 "Restart Now" = "Genstart nu";
 "Later" = "Senere";
 "The new language is used after ArtistSSH restarts." = "Det nye sprog bruges, når ArtistSSH er genstartet.";
+"Host and user must not start with “-”." = "Vært og bruger må ikke begynde med “-”.";

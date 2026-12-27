@@ -58,9 +58,32 @@ Requirements: Mac with Apple Silicon, macOS 15 or later.
 2. In the window that opens, drag the ArtistSSH icon onto the Applications folder.
    (A ZIP `ArtistSSH-<version>-arm64.zip` is available too: unzip it and move
    `ArtistSSH.app` to `/Applications`.)
-3. The app is not notarized by Apple, so macOS blocks it on first launch. Open it once,
-   then go to System Settings › Privacy & Security and click "Open Anyway".
-   Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/ArtistSSH.app`
+3. The app is not notarized by Apple, so macOS blocks it on first launch. Only download it
+   from this repository and, ideally, verify it first (see below). Then open it once, go to
+   System Settings › Privacy & Security and click "Open Anyway".
+
+### Verify the download
+
+Releases are built by GitHub Actions from the tagged source code
+([workflow](.github/workflows/release.yml)) and come with a signed build provenance
+attestation. With the [GitHub CLI](https://cli.github.com) you can check that a file was
+built in this repository and not changed afterwards:
+
+```sh
+gh attestation verify ArtistSSH-arm64.dmg --repo hrkuenstler/ArtistSSH
+```
+
+The app is signed ad hoc with the hardened runtime, which prevents other programs from
+injecting code into it. It only asks for permission to control Terminal or iTerm2.
+
+## Security
+
+- ArtistSSH stores no passwords or keys, only the path to a key file. Authentication is
+  done by `ssh` itself.
+- "Additional ssh options" and "Command after login" are passed to the shell unchanged.
+  Only use connection data you trust (e.g. do not import someone else's ssh config
+  unchecked).
+- Host and user must not start with `-`, so they cannot be read as ssh options.
 
 ## Build from source
 
@@ -70,7 +93,8 @@ Only the Xcode Command Line Tools are required (`xcode-select --install`).
 make install   # builds, copies to /Applications and launches
 make run       # builds and launches from build/
 make dmg       # builds build/ArtistSSH-<version>-arm64.dmg (window with Applications folder)
-make release   # builds the DMG and ZIP for a release (+ .sha256)
+make release   # builds the DMG and ZIP locally (+ .sha256)
+scripts/release.sh --publish   # tags v<version>; GitHub Actions builds and publishes
 scripts/demo.sh   # launches the installed app with sample data (docs/demo), in English
 make clean
 swift scripts/make-icon.swift   # regenerate the app icon (Resources/AppIcon.icns)

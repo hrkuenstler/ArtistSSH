@@ -301,6 +301,11 @@ struct BookmarkEditor: View {
                 }
                 TextField("Host", text: $bookmark.host, prompt: Text("hostname or IP"))
                 TextField("User", text: $bookmark.user, prompt: Text("optional"))
+                if bookmark.hasUnsafeTarget {
+                    Label("Host and user must not start with “-”.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
                 TextField("Port", value: $bookmark.port, format: .number.grouping(.never))
                 LabeledContent("Group") {
                     Menu {
@@ -339,7 +344,7 @@ struct BookmarkEditor: View {
                           prompt: Text("one forward per line: L 8080:localhost:80 · R 9000:localhost:9000 · D 1080"),
                           axis: .vertical)
                     .lineLimit(2...6)
-                TextField("Additional ssh options", text: $bookmark.extraOptions, prompt: Text("e.g. -A -o ServerAliveInterval=30"))
+                TextField("Additional ssh options", text: $bookmark.extraOptions, prompt: Text("e.g. -o ServerAliveInterval=30"))
                 TextField("Command after login", text: $bookmark.remoteCommand, prompt: Text("optional, e.g. tmux attach || tmux"))
             }
             Section("Terminal Window") {

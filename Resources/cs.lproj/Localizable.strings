@@ -33,7 +33,7 @@
 "Designs…" = "Vzhledy…";
 "Duplicate" = "Duplikovat";
 "Duplicate and Edit" = "Duplikovat a upravit";
-"e.g. -A -o ServerAliveInterval=30" = "např. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "např. -o ServerAliveInterval=30";
 "Edit Designs…" = "Upravit vzhledy…";
 "Font" = "Písmo";
 "Font name" = "Název písma";
@@ -114,3 +114,4 @@
 "Restart Now" = "Restartovat";
 "Later" = "Později";
 "The new language is used after ArtistSSH restarts." = "Nový jazyk se použije po restartu ArtistSSH.";
+"Host and user must not start with “-”." = "Hostitel a uživatel nesmí začínat znakem „-“.";

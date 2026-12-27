@@ -33,7 +33,7 @@
 "Designs…" = "Dearaí…";
 "Duplicate" = "Dúblaigh";
 "Duplicate and Edit" = "Dúblaigh agus cuir in eagar";
-"e.g. -A -o ServerAliveInterval=30" = "m.sh. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "m.sh. -o ServerAliveInterval=30";
 "Edit Designs…" = "Cuir dearaí in eagar…";
 "Font" = "Cló";
 "Font name" = "Ainm an chló";
@@ -114,3 +114,4 @@
 "Restart Now" = "Atosaigh anois";
 "Later" = "Ar ball";
 "The new language is used after ArtistSSH restarts." = "Úsáidfear an teanga nua nuair a atosófar ArtistSSH.";
+"Host and user must not start with “-”." = "Ní féidir leis an óstríomhaire ná leis an úsáideoir tosú le “-”.";

@@ -173,7 +173,11 @@ final class BookmarkStore: ObservableObject {
     }
 
     func connectConfigHost(_ host: String) {
-        Launcher.run("ssh " + shellQuote(host) + "; exit", appearance: defaultDesign.appearance(title: host))
+        guard !host.hasPrefix("-") else {
+            Launcher.showError(String(localized: "Host and user must not start with “-”."))
+            return
+        }
+        Launcher.run("ssh -- " + shellQuote(host) + "; exit", appearance: defaultDesign.appearance(title: host))
     }
 
     func designBinding(for id: String) -> Binding<TerminalDesign>? {

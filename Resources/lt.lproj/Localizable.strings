@@ -33,7 +33,7 @@
 "Designs…" = "Dizainai…";
 "Duplicate" = "Dubliuoti";
 "Duplicate and Edit" = "Dubliuoti ir redaguoti";
-"e.g. -A -o ServerAliveInterval=30" = "pvz., -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "pvz., -o ServerAliveInterval=30";
 "Edit Designs…" = "Redaguoti dizainus…";
 "Font" = "Šriftas";
 "Font name" = "Šrifto pavadinimas";
@@ -114,3 +114,4 @@
 "Restart Now" = "Paleisti iš naujo dabar";
 "Later" = "Vėliau";
 "The new language is used after ArtistSSH restarts." = "Nauja kalba bus naudojama iš naujo paleidus ArtistSSH.";
+"Host and user must not start with “-”." = "Pagrindinis kompiuteris ir naudotojas negali prasidėti „-“.";

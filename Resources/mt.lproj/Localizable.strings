@@ -33,7 +33,7 @@
 "Designs…" = "Disinji…";
 "Duplicate" = "Idduplika";
 "Duplicate and Edit" = "Idduplika u editja";
-"e.g. -A -o ServerAliveInterval=30" = "eż. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "eż. -o ServerAliveInterval=30";
 "Edit Designs…" = "Editja d-disinji…";
 "Font" = "Font";
 "Font name" = "Isem il-font";
@@ -114,3 +114,4 @@
 "Restart Now" = "Erġa’ ibda issa";
 "Later" = "Aktar tard";
 "The new language is used after ArtistSSH restarts." = "Il-lingwa l-ġdida tintuża wara li ArtistSSH jerġa’ jinbeda.";
+"Host and user must not start with “-”." = "Il-host u l-utent ma jistgħux jibdew b’“-”.";

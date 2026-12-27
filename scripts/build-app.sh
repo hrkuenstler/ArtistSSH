@@ -14,6 +14,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
-# Ad-hoc signature (enough for your own Mac)
-codesign --force --sign - "$APP"
+# Ad-hoc signature with hardened runtime: blocks code injection (e.g. DYLD_INSERT_LIBRARIES)
+# into the app, which is allowed to control Terminal. Apple Events are allowed via entitlement.
+codesign --force --options runtime --entitlements Resources/ArtistSSH.entitlements --sign - "$APP"
 echo "Done: $APP"

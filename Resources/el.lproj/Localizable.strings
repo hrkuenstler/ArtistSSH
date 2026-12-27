@@ -33,7 +33,7 @@
 "Designs…" = "Θέματα…";
 "Duplicate" = "Διπλότυπο";
 "Duplicate and Edit" = "Διπλότυπο και επεξεργασία";
-"e.g. -A -o ServerAliveInterval=30" = "π.χ. -A -o ServerAliveInterval=30";
+"e.g. -o ServerAliveInterval=30" = "π.χ. -o ServerAliveInterval=30";
 "Edit Designs…" = "Επεξεργασία θεμάτων…";
 "Font" = "Γραμματοσειρά";
 "Font name" = "Όνομα γραμματοσειράς";
@@ -114,3 +114,4 @@
 "Restart Now" = "Επανεκκίνηση τώρα";
 "Later" = "Αργότερα";
 "The new language is used after ArtistSSH restarts." = "Η νέα γλώσσα θα χρησιμοποιηθεί μετά την επανεκκίνηση του ArtistSSH.";
+"Host and user must not start with “-”." = "Ο κεντρικός υπολογιστής και ο χρήστης δεν μπορούν να ξεκινούν με «-».";
