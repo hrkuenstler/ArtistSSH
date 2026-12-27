@@ -118,7 +118,7 @@ struct SettingsFooter: View {
                     ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
                 }
                 .labelsHidden()
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize()
             }
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
