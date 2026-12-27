@@ -17,7 +17,12 @@ cat "$ZIP.sha256"
 
 if [ "${1:-}" = "--publish" ]; then
     git diff --quiet && git diff --cached --quiet || { echo "Es gibt nicht committete Änderungen." >&2; exit 1; }
+    NOTES="docs/release-notes/$VERSION.md"
+    if [ -f "$NOTES" ]; then
+        NOTES_ARGS=(--notes-file "$NOTES")
+    else
+        NOTES_ARGS=(--notes "Apple Silicon (arm64), macOS 15 or later. See the README for installation notes.")
+    fi
     gh release create "v$VERSION" "$ZIP" "$ZIP.sha256" \
-        --title "ArtistSSH $VERSION" \
-        --notes "Apple Silicon (arm64), macOS 15 or later. See the README for installation notes."
+        --title "ArtistSSH $VERSION" "${NOTES_ARGS[@]}"
 fi
