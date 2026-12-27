@@ -86,10 +86,28 @@ Code in sie einschleusen. Sie fragt nur nach der Erlaubnis, Terminal bzw. iTerm2
   ssh config ungeprüft importieren).
 - Host und Benutzer dürfen nicht mit `-` beginnen, damit sie nicht als ssh-Optionen
   gelesen werden.
-- Update-Prüfung: Beim Start (höchstens einmal am Tag) und über ArtistSSH › Nach Updates
-  suchen … fragt die App bei der GitHub-Schnittstelle nach dem neuesten Release. Außer der
-  Anfrage selbst werden keine Daten gesendet, und es wird nichts automatisch geladen oder
-  installiert. Abschalten über ArtistSSH › Automatisch nach Updates suchen.
+- Die einzige Netzwerkverbindung der App selbst ist die Update-Prüfung, siehe unten.
+
+## Netzwerkverbindungen
+
+ArtistSSH selbst verbindet sich mit genau einer Adresse:
+
+| Adresse | Wann | Was gesendet wird |
+| --- | --- | --- |
+| `https://api.github.com/repos/hrkuenstler/ArtistSSH/releases/latest` | Update-Prüfung: beim Start höchstens einmal am Tag (wenn „Automatisch nach Updates suchen“ an ist) und bei „Nach Updates suchen …“ | Eine einfache HTTPS-GET-Anfrage mit dem Header `User-Agent: ArtistSSH/<Version>`. GitHub sieht wie bei jedem Webzugriff deine IP-Adresse. Keine Verbindungsdaten, keine Kennungen, keine Nutzungsstatistik. |
+
+Außerdem:
+
+- **Deine SSH-Server**: Beim Verbinden startet ArtistSSH `ssh` in deinem Terminal, und `ssh`
+  verbindet sich mit dem eingetragenen Host (bzw. über `ProxyJump`/`ProxyCommand` aus deiner
+  ssh config). ArtistSSH selbst ist an dieser Verbindung nicht beteiligt.
+- **Dein Browser**: „Herunterladen“ im Update-Hinweis öffnet die Release-Seite auf
+  `github.com`, nur wenn du darauf klickst.
+- **macOS**: Beim ersten Start prüft Gatekeeper die heruntergeladene App ggf. bei Apple. Das
+  macht macOS, nicht ArtistSSH.
+
+Es gibt keine Telemetrie, keine Analyse und keine Absturzberichte. Die einzige Verbindung
+lässt sich abschalten über ArtistSSH › Automatisch nach Updates suchen.
 
 ## Aus dem Quellcode bauen
 

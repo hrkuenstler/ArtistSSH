@@ -84,10 +84,28 @@ injecting code into it. It only asks for permission to control Terminal or iTerm
   Only use connection data you trust (e.g. do not import someone else's ssh config
   unchecked).
 - Host and user must not start with `-`, so they cannot be read as ssh options.
-- Update check: at launch (at most once a day) and via ArtistSSH › Check for Updates…, the
-  app asks the GitHub API for the latest release. No data besides the request itself is
-  sent, and nothing is downloaded or installed automatically. It can be turned off with
-  ArtistSSH › Check for Updates Automatically.
+- The only network connection of the app itself is the update check, see below.
+
+## Network connections
+
+ArtistSSH itself connects to exactly one address:
+
+| Address | When | What is sent |
+| --- | --- | --- |
+| `https://api.github.com/repos/hrkuenstler/ArtistSSH/releases/latest` | Update check: at launch at most once a day (if "Check for Updates Automatically" is on) and when you choose "Check for Updates…" | A plain HTTPS GET request with the header `User-Agent: ArtistSSH/<version>`. GitHub sees your IP address, as with any web request. No connection data, no identifiers, no usage statistics. |
+
+Besides that:
+
+- **Your SSH servers**: when you connect, ArtistSSH starts `ssh` in your terminal, and `ssh`
+  connects to the host you entered (or what `ProxyJump`/`ProxyCommand` in your ssh config
+  says). ArtistSSH itself does not take part in that connection.
+- **Your browser**: "Download" in the update message opens the release page on
+  `github.com`, only when you click it.
+- **macOS**: on first launch, Gatekeeper may check the downloaded app with Apple. This is done
+  by macOS, not by ArtistSSH.
+
+There is no telemetry, no analytics and no crash reporting. To turn off the only connection,
+uncheck ArtistSSH › Check for Updates Automatically.
 
 ## Build from source
 
