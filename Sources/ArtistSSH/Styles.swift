@@ -14,21 +14,3 @@ extension View {
     }
 }
 
-/// Blau gefüllter Kapsel-Knopf mit weißer Schrift; deaktiviert grau.
-struct FilledCapsuleButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(isEnabled ? Color.white : Color.secondary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(
-                Capsule().fill(isEnabled
-                    ? Color.blue.opacity(configuration.isPressed ? 0.75 : 1)
-                    : Color.secondary.opacity(0.15))
-            )
-            .contentShape(Capsule())
-    }
-}

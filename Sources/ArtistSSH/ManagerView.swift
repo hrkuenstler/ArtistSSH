@@ -54,14 +54,14 @@ struct ManagerView: View {
         }
         .toolbar(removing: .title)
         .toolbar {
-            // macOS 26 legt um jeden Toolbar-Eintrag Glas und ignoriert Tönungen → eigener Stil
             // Titel selbst gezeichnet, damit "Verbinden" rechts neben "ArtistSSH" steht
             if #available(macOS 26.0, *) {
-                ToolbarItem(placement: .navigation) { titleAndConnect }
+                ToolbarItem(placement: .navigation) { toolbarTitle }
                     .sharedBackgroundVisibility(.hidden)
             } else {
-                ToolbarItem(placement: .navigation) { titleAndConnect }
+                ToolbarItem(placement: .navigation) { toolbarTitle }
             }
+            ToolbarItem(placement: .navigation) { connectButton }
             // Flexibler Abstand: übrige Knöpfe rechts
             if #available(macOS 26.0, *) {
                 ToolbarSpacer(.flexible)
@@ -148,14 +148,12 @@ struct ManagerView: View {
         }
     }
 
-    private var titleAndConnect: some View {
-        HStack(spacing: 14) {
-            Text(verbatim: "ArtistSSH")
-                .font(.title3)
-                .fontWeight(.semibold)
-                .fixedSize()
-            connectButton
-        }
+    private var toolbarTitle: some View {
+        Text(verbatim: "ArtistSSH")
+            .font(.title3)
+            .fontWeight(.semibold)
+            .fixedSize()
+            .padding(.trailing, 6)
     }
 
     private var connectButton: some View {
@@ -165,7 +163,7 @@ struct ManagerView: View {
             Label("Connect", systemImage: "play.fill")
                 .labelStyle(.titleAndIcon)
         }
-        .buttonStyle(FilledCapsuleButtonStyle())
+        .buttonStyle(.borderedProminent)
         .disabled(ui.selection == nil)
         .keyboardShortcut(.return, modifiers: .command)
         .help("Connect (⌘↩)")
