@@ -118,7 +118,8 @@ struct SettingsFooter: View {
                     ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
                 }
                 .labelsHidden()
-                .fixedSize()
+                // Eigenbreite der kleinen Auswahlliste ist unter macOS 26 zu knapp → selbst setzen
+                .frame(width: Self.popupWidth(for: TerminalApp(rawValue: terminal)?.displayName ?? "Terminal"))
             }
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
@@ -160,14 +161,24 @@ struct SettingsFooter: View {
 
     private static let padding: CGFloat = 10
 
+    private static let smallFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+
+    private static func textWidth(_ s: String) -> CGFloat {
+        ceil((s as NSString).size(withAttributes: [.font: smallFont]).width)
+    }
+
+    /// Breite der Auswahlliste: Text des gewählten Eintrags plus Ränder und Pfeile.
+    static func popupWidth(for title: String) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        return ceil((title as NSString).size(withAttributes: [.font: font]).width) + 30
+    }
+
     /// Breite, die der Footer ohne Zeilenumbruch braucht – aus den Texten der aktiven Sprache
     /// berechnet (Checkbox bzw. Auswahlmenü plus Ränder).
     static let minimumWidth: CGFloat = {
-        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        func width(_ s: String) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: font]).width) }
+        func width(_ s: String) -> CGFloat { textWidth(s) }
         let toggle = width(String(localized: "Launch at login")) + 22
-        let longestApp = TerminalApp.installed.map { width($0.displayName) }.max() ?? 0
-        let picker = max(width(String(localized: "Open in")), longestApp + 40)
+        let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0)
         return max(170, max(toggle, picker) + 2 * padding + 16)
     }()
 }
