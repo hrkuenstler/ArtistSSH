@@ -19,6 +19,9 @@ automatisch übernommen.
   weitere ssh-Optionen, Befehl nach Login
 - Vorschau der erzeugten `ssh`-Kommandozeile mit Kopieren-Knopf
 - Hosts aus `~/.ssh/config` erscheinen zusätzlich im Menü
+- Import: legt aus den `Host`-Einträgen in `~/.ssh/config` Verbindungen an (HostName, User,
+  Port, IdentityFile und Forwards werden übernommen, andere Optionen als `-o Key=Value`);
+  vorhandene JellyfiSSH-Bookmarks lassen sich ebenfalls importieren
 - Öffnet Verbindungen in Terminal, iTerm2, Ghostty, kitty, WezTerm oder Alacritty; angeboten
   werden nur installierte Terminals. Der verwendete ssh-Client (Pfad und Version) wird angezeigt.
 - Option „Bei Anmeldung starten“

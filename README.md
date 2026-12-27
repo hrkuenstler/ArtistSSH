@@ -19,6 +19,9 @@ launch.
   additional ssh options, command after login
 - Preview of the generated `ssh` command line with a copy button
 - Hosts from `~/.ssh/config` are listed in the menu as well
+- Import: create connections from the `Host` entries in `~/.ssh/config` (HostName, User,
+  Port, IdentityFile and forwards are taken over, other options become `-o Key=Value`);
+  existing JellyfiSSH bookmarks can be imported as well
 - Opens connections in Terminal, iTerm2, Ghostty, kitty, WezTerm or Alacritty; only
   installed terminals are offered. The ssh client in use (path and version) is shown.
 - Option "Launch at login"

@@ -41,6 +41,18 @@ struct ManagerView: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
+                } label: {
+                    Label("Connect", systemImage: "play.fill")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(ui.selection == nil)
+                .keyboardShortcut(.return, modifiers: .command)
+                .help("Connect (⌘↩)")
+            }
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
                     Label("New", systemImage: "plus")
@@ -62,18 +74,16 @@ struct ManagerView: View {
                     Label("Designs", systemImage: "paintpalette")
                 }
                 .help("Manage terminal designs")
-                Button { importLegacy() } label: {
-                    Label("Import Bookmarks", systemImage: "square.and.arrow.down")
-                }
-                .help("Import existing bookmarks")
-                Button {
-                    if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
+                Menu {
+                    Button("From ~/.ssh/config") { runImport { store.importSSHConfig() } }
+                        .disabled(!SSHConfig.isAvailable)
+                    if LegacyImporter.isAvailable {
+                        Button("Older Bookmarks") { runImport { try store.importLegacy() } }
+                    }
                 } label: {
-                    Label("Connect", systemImage: "play.fill")
+                    Label("Import", systemImage: "square.and.arrow.down")
                 }
-                .disabled(ui.selection == nil)
-                .keyboardShortcut(.return, modifiers: .command)
-                .help("Connect (⌘↩)")
+                .help("Import connections")
             }
         }
         .alert("Import", isPresented: Binding(get: { ui.importMessage != nil },
@@ -112,9 +122,9 @@ struct ManagerView: View {
         if ui.selection == id { ui.selection = nil }
     }
 
-    private func importLegacy() {
+    private func runImport(_ action: () throws -> Int) {
         do {
-            let n = try store.importLegacy()
+            let n = try action()
             ui.importMessage = n == 0 ? String(localized: "No new connections found.") : String(localized: "\(n) connection(s) imported.")
         } catch {
             ui.importMessage = error.localizedDescription

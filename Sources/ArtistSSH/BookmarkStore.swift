@@ -183,7 +183,15 @@ final class BookmarkStore: ObservableObject {
 
     /// Importiert Bookmarks der Vorgänger-App, Duplikate (gleicher Name, Host, User) werden übersprungen.
     func importLegacy() throws -> Int {
-        let imported = try LegacyImporter.load()
+        addImported(try LegacyImporter.load())
+    }
+
+    /// Importiert die Host-Einträge aus ~/.ssh/config, Duplikate werden übersprungen.
+    func importSSHConfig() -> Int {
+        addImported(SSHConfig.bookmarks())
+    }
+
+    private func addImported(_ imported: [Bookmark]) -> Int {
         let existing = Set(bookmarks.map { "\($0.name)|\($0.host)|\($0.user)" })
         let new = imported.filter { !existing.contains("\($0.name)|\($0.host)|\($0.user)") }
         bookmarks.append(contentsOf: new)

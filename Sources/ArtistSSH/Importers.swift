@@ -9,6 +9,8 @@ enum LegacyImporter {
             .appendingPathComponent("Library/Application Support/JellyfiSSH/JellyfiSSH_Bookmarks.xml")
     }
 
+    static var isAvailable: Bool { FileManager.default.fileExists(atPath: defaultURL.path) }
+
     enum ImportError: LocalizedError {
         case unreadable
         var errorDescription: String? { String(localized: "The existing bookmarks could not be read.") }
@@ -44,8 +46,81 @@ enum LegacyImporter {
 
 /// Liefert die Host-Aliase aus ~/.ssh/config (ohne Wildcards).
 enum SSHConfig {
+    static var url: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
+    }
+
+    static var isAvailable: Bool { FileManager.default.fileExists(atPath: url.path) }
+
+    /// Legt pro Host-Eintrag (ohne Wildcards) eine Verbindung an. HostName, User, Port,
+    /// IdentityFile und Forwards werden übernommen, alle anderen Optionen als "-o Key=Value".
+    /// Globale Optionen vor dem ersten Host sowie Match-Blöcke werden ignoriert.
+    static func bookmarks() -> [Bookmark] {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        var result: [Bookmark] = []
+        var current: [Bookmark] = []   // ein Host-Block kann mehrere Aliase haben
+        var options: [(String, String)] = []
+        var inMatch = false
+
+        func flush() {
+            for var b in current {
+                var extra: [String] = []
+                var forwards: [String] = []
+                for (key, value) in options {
+                    switch key.lowercased() {
+                    case "hostname": b.host = value
+                    case "user": b.user = value
+                    case "port": b.port = Int(value) ?? b.port
+                    case "identityfile": if b.identityFile.isEmpty { b.identityFile = value }
+                    case "localforward": forwards.append("L " + value.split(separator: " ").joined(separator: ":"))
+                    case "remoteforward": forwards.append("R " + value.split(separator: " ").joined(separator: ":"))
+                    case "dynamicforward": forwards.append("D " + value)
+                    default: extra.append("-o " + shellQuote("\(key)=\(value)"))
+                    }
+                }
+                b.forwards = forwards.joined(separator: "\n")
+                b.extraOptions = extra.joined(separator: " ")
+                result.append(b)
+            }
+            current = []
+            options = []
+        }
+
+        for raw in text.split(whereSeparator: \.isNewline) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty, !line.hasPrefix("#") else { continue }
+            guard let sep = line.firstIndex(where: { $0 == " " || $0 == "\t" || $0 == "=" }) else { continue }
+            let key = String(line[..<sep])
+            var value = line[line.index(after: sep)...]
+                .trimmingCharacters(in: CharacterSet(charactersIn: " \t="))
+            if value.hasPrefix("\""), value.hasSuffix("\""), value.count >= 2 {
+                value = String(value.dropFirst().dropLast())
+            }
+            switch key.lowercased() {
+            case "host":
+                flush()
+                inMatch = false
+                current = value.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+                    .filter { !$0.contains(where: { "*?!".contains($0) }) }
+                    .map { alias in
+                        var b = Bookmark()
+                        b.name = alias
+                        b.host = alias
+                        b.group = "ssh config"
+                        return b
+                    }
+            case "match":
+                flush()
+                inMatch = true
+            default:
+                if !inMatch && !current.isEmpty { options.append((key, value)) }
+            }
+        }
+        flush()
+        return result
+    }
+
     static func hosts() -> [String] {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         var result: [String] = []
         for line in text.split(whereSeparator: \.isNewline) {

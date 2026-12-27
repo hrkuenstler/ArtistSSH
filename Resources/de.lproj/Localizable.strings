@@ -93,3 +93,6 @@
 "This cannot be undone." = "Das lässt sich nicht rückgängig machen.";
 "Cancel" = "Abbrechen";
 "Connections using this design will switch to the default design. This cannot be undone." = "Verbindungen mit diesem Design verwenden danach das Standard-Design. Das lässt sich nicht rückgängig machen.";
+"From ~/.ssh/config" = "Aus ~/.ssh/config";
+"Older Bookmarks" = "Ältere Bookmarks";
+"Import connections" = "Verbindungen importieren";
