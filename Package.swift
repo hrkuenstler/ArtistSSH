@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "SSHManager",
+    name: "ArtistSSH",
     platforms: [.macOS(.v15)],
     targets: [
-        .executableTarget(name: "SSHManager", path: "Sources/SSHManager")
+        .executableTarget(name: "ArtistSSH", path: "Sources/ArtistSSH")
     ],
     swiftLanguageModes: [.v5]
 )

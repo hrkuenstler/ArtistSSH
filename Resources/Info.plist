@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>SSHManager</string>
+	<string>ArtistSSH</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.sshmanager</string>
+	<string>local.artistssh</string>
 	<key>CFBundleName</key>
-	<string>SSH Manager</string>
+	<string>ArtistSSH</string>
 	<key>CFBundleDisplayName</key>
-	<string>SSH Manager</string>
+	<string>ArtistSSH</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -21,7 +21,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>SSH Manager öffnet SSH-Verbindungen in Terminal bzw. iTerm.</string>
+	<string>ArtistSSH öffnet SSH-Verbindungen in Terminal bzw. iTerm.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

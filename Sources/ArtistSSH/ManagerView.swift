@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct ManagerView: View {
     @EnvironmentObject private var store: BookmarkStore
+    @Environment(\.openWindow) private var openWindow
     @StateObject private var ui = ManagerUIState()
 
     var body: some View {
@@ -15,7 +16,7 @@ struct ManagerView: View {
                             Label(b.name, systemImage: "server.rack")
                                 .tag(b.id)
                                 .contextMenu {
-                                    Button("Verbinden") { Launcher.connect(b) }
+                                    Button("Verbinden") { store.connect(b) }
                                     Button("Duplizieren") { ui.selection = store.duplicate(b.id)?.id }
                                     Divider()
                                     Button("Löschen", role: .destructive) { delete(b.id) }
@@ -53,12 +54,18 @@ struct ManagerView: View {
                 }
                 .disabled(ui.selection == nil)
                 .help("Löschen")
-                Button { importJellyfiSSH() } label: {
-                    Label("JellyfiSSH importieren", systemImage: "square.and.arrow.down")
-                }
-                .help("Bookmarks aus JellyfiSSH importieren")
                 Button {
-                    if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { Launcher.connect(b) }
+                    openWindow(id: "designs")
+                } label: {
+                    Label("Designs", systemImage: "paintpalette")
+                }
+                .help("Terminal-Designs verwalten")
+                Button { importLegacy() } label: {
+                    Label("Bookmarks importieren", systemImage: "square.and.arrow.down")
+                }
+                .help("Vorhandene Bookmarks übernehmen")
+                Button {
+                    if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
                 } label: {
                     Label("Verbinden", systemImage: "play.fill")
                 }
@@ -84,9 +91,9 @@ struct ManagerView: View {
         if ui.selection == id { ui.selection = nil }
     }
 
-    private func importJellyfiSSH() {
+    private func importLegacy() {
         do {
-            let n = try store.importJellyfiSSH()
+            let n = try store.importLegacy()
             ui.importMessage = n == 0 ? "Keine neuen Verbindungen gefunden." : "\(n) Verbindung(en) importiert."
         } catch {
             ui.importMessage = error.localizedDescription
@@ -122,6 +129,7 @@ struct SettingsFooter: View {
 struct BookmarkEditor: View {
     @Binding var bookmark: Bookmark
     @EnvironmentObject private var store: BookmarkStore
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -154,31 +162,31 @@ struct BookmarkEditor: View {
                     .lineLimit(2...6)
                 TextField("Weitere ssh-Optionen", text: $bookmark.extraOptions, prompt: Text("z.B. -A -o ServerAliveInterval=30"))
                 TextField("Befehl nach Login", text: $bookmark.remoteCommand, prompt: Text("optional, z.B. tmux attach || tmux"))
-                TextField("Terminal-Profil", text: $bookmark.terminalProfile, prompt: Text("optional, z.B. Pro"))
             }
             Section("Terminalfenster") {
-                Picker("Farbschema", selection: $bookmark.theme) {
-                    ForEach(TerminalTheme.allCases) { t in
+                Picker("Design", selection: $bookmark.designID) {
+                    HStack {
+                        ThemeSwatch(background: hexValue(store.defaultDesign.background),
+                                    text: hexValue(store.defaultDesign.text))
+                        Text("Standard (\(store.defaultDesign.name))")
+                    }
+                    .tag("")
+                    Divider()
+                    ForEach(store.allDesigns) { d in
                         HStack {
-                            if let c = t.colors { ThemeSwatch(background: c.background, text: c.text) }
-                            Text(t.label)
+                            ThemeSwatch(background: hexValue(d.background), text: hexValue(d.text))
+                            Text(d.name)
                         }
-                        .tag(t)
+                        .tag(d.id)
                     }
                 }
+                DesignPreview(design: store.design(for: bookmark))
                 HStack {
-                    TextField("Größe", value: $bookmark.columns, format: .number.grouping(.never))
-                    Text("×")
-                    TextField("", value: $bookmark.rows, format: .number.grouping(.never))
-                        .labelsHidden()
-                    Text("Zeichen").foregroundStyle(.secondary)
-                }
-                HStack {
-                    TextField("Schrift", text: $bookmark.fontName)
-                    TextField("", value: $bookmark.fontSize, format: .number.grouping(.never))
-                        .labelsHidden()
-                        .frame(width: 50)
-                    Text("pt").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Designs bearbeiten …") {
+                        openWindow(id: "designs")
+                        NSApp.activate()
+                    }
                 }
                 Toggle("Verbindungsname als Fenstertitel", isOn: $bookmark.titleFromName)
                 Toggle("Fenster nach dem Logout schließen", isOn: $bookmark.closeOnExit)
@@ -193,7 +201,7 @@ struct BookmarkEditor: View {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(bookmark.commandLine, forType: .string)
                     }
-                    Button("Verbinden") { Launcher.connect(bookmark) }
+                    Button("Verbinden") { store.connect(bookmark) }
                         .buttonStyle(.borderedProminent)
                 }
             }

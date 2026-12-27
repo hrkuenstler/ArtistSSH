@@ -1,18 +1,26 @@
 import SwiftUI
 
 @main
-struct SSHManagerApp: App {
+struct ArtistSSHApp: App {
     @StateObject private var store = BookmarkStore()
 
     var body: some Scene {
-        Window("SSH Manager", id: "manager") {
+        Window("ArtistSSH", id: "manager") {
             ManagerView()
                 .environmentObject(store)
                 .frame(minWidth: 680, minHeight: 420)
         }
-        .defaultSize(width: 820, height: 520)
+        .defaultSize(width: 820, height: 620)
 
-        MenuBarExtra("SSH Manager", systemImage: "terminal") {
+        Window("Designs", id: "designs") {
+            DesignsView()
+                .environmentObject(store)
+                .frame(minWidth: 640, minHeight: 480)
+        }
+        .defaultSize(width: 760, height: 640)
+        .defaultLaunchBehavior(.suppressed)
+
+        MenuBarExtra("ArtistSSH", systemImage: "terminal") {
             MenuContent()
                 .environmentObject(store)
         }
@@ -40,7 +48,7 @@ struct MenuContent: View {
             Divider()
             Menu("~/.ssh/config") {
                 ForEach(configHosts, id: \.self) { host in
-                    Button(host) { Launcher.run("ssh " + shellQuote(host)) }
+                    Button(host) { store.connectConfigHost(host) }
                 }
             }
         }
@@ -51,6 +59,10 @@ struct MenuContent: View {
             NSApp.activate()
         }
         .keyboardShortcut(",")
+        Button("Designs …") {
+            openWindow(id: "designs")
+            NSApp.activate()
+        }
         Button("Beenden") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
@@ -58,7 +70,7 @@ struct MenuContent: View {
     @ViewBuilder
     private func bookmarkButtons(_ list: [Bookmark]) -> some View {
         ForEach(list) { b in
-            Button(b.name) { Launcher.connect(b) }
+            Button(b.name) { store.connect(b) }
         }
     }
 }

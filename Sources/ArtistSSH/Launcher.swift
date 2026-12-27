@@ -14,12 +14,12 @@ enum TerminalApp: String, CaseIterable, Identifiable {
 /// Startet ssh in Terminal.app oder iTerm2 über AppleScript.
 @MainActor
 enum Launcher {
-    static func connect(_ bookmark: Bookmark) {
+    static func connect(_ bookmark: Bookmark, design: TerminalDesign) {
         guard !bookmark.host.trimmingCharacters(in: .whitespaces).isEmpty else {
             showError("Für „\(bookmark.name)“ ist kein Host eingetragen.")
             return
         }
-        run(bookmark.commandLine, appearance: bookmark.appearance)
+        run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""))
     }
 
     static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance()) {
@@ -31,7 +31,7 @@ enum Launcher {
         case .terminal:
             var settings: [String] = []
             if !prof.isEmpty { settings.append("set current settings of t to settings set \"\(prof)\"") }
-            if let c = a.theme.colors {
+            if let c = a.colors {
                 settings.append("set background color of t to \(rgb(c.background))")
                 settings.append("set normal text color of t to \(rgb(c.text))")
                 settings.append("set bold text color of t to \(rgb(c.bold))")
@@ -66,7 +66,7 @@ enum Launcher {
                 ? "create window with default profile"
                 : "create window with profile \"\(prof)\""
             var settings: [String] = []
-            if let c = a.theme.colors {
+            if let c = a.colors {
                 settings.append("set background color to \(rgb(c.background))")
                 settings.append("set foreground color to \(rgb(c.text))")
                 settings.append("set bold color to \(rgb(c.bold))")
@@ -94,7 +94,7 @@ enum Launcher {
             let msg = error[NSAppleScript.errorMessage] as? String ?? "\(error)"
             showError("Das Terminal konnte nicht geöffnet werden:\n\(msg)\n\n"
                 + "Prüfe unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, "
-                + "ob SSH Manager \(TerminalApp.current.rawValue) steuern darf.")
+                + "ob ArtistSSH \(TerminalApp.current.rawValue) steuern darf.")
         }
     }
 
@@ -112,7 +112,7 @@ enum Launcher {
     static func showError(_ text: String) {
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = "SSH Manager"
+        alert.messageText = "ArtistSSH"
         alert.informativeText = text
         alert.alertStyle = .warning
         alert.runModal()
