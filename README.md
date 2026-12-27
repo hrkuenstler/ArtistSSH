@@ -11,6 +11,10 @@ ArtistSSH is inspired by JellyfiSSH, which is no longer available for new Macs (
 runs only under Rosetta). Existing JellyfiSSH bookmarks are imported automatically on first
 launch.
 
+[![Download for Mac](https://img.shields.io/badge/Download_for_Mac-DMG-2B5876?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/hrkuenstler/ArtistSSH/releases/latest/download/ArtistSSH-arm64.dmg)
+
+Apple Silicon · macOS 15 or later · [all releases](https://github.com/hrkuenstler/ArtistSSH/releases)
+
 <img src="docs/screenshot.png" width="820" alt="ArtistSSH main window with connections grouped into Home and Work">
 
 ## Features
@@ -49,8 +53,8 @@ Passwords are deliberately not stored; use SSH keys or `ssh-agent` instead.
 
 Requirements: Mac with Apple Silicon, macOS 15 or later.
 
-1. Download `ArtistSSH-<version>-arm64.dmg` from
-   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) and open it.
+1. Download the [disk image](https://github.com/hrkuenstler/ArtistSSH/releases/latest/download/ArtistSSH-arm64.dmg) (or `ArtistSSH-<version>-arm64.dmg` from
+   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases)) and open it.
 2. In the window that opens, drag the ArtistSSH icon onto the Applications folder.
    (A ZIP `ArtistSSH-<version>-arm64.zip` is available too: unzip it and move
    `ArtistSSH.app` to `/Applications`.)
