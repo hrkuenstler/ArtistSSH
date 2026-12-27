@@ -25,9 +25,9 @@ struct ManagerView: View {
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 420)
+            .navigationSplitViewColumnWidth(min: SettingsFooter.minimumWidth, ideal: max(240, SettingsFooter.minimumWidth), max: 420)
             .toolbar(removing: .sidebarToggle)
-            .sidebarCannotCollapse()
+            .sidebarCannotCollapse(minimumWidth: SettingsFooter.minimumWidth)
             .onDeleteCommand { if let id = ui.selection { delete(id) } }
             .safeAreaInset(edge: .bottom) { SettingsFooter() }
         } detail: {
@@ -114,6 +114,7 @@ struct SettingsFooter: View {
             Picker("Open in", selection: $terminal) {
                 ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
             }
+            .fixedSize()
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
                 // Gespeichertes Terminal nicht mehr installiert → Terminal.app
@@ -131,6 +132,7 @@ struct SettingsFooter: View {
                     .foregroundStyle(.red)
             }
             Toggle("Launch at login", isOn: $login.enabled)
+                .fixedSize()
                 .onChange(of: login.enabled) { _, on in
                     do {
                         if on { try SMAppService.mainApp.register() }
@@ -141,8 +143,21 @@ struct SettingsFooter: View {
                 }
         }
         .controlSize(.small)
-        .padding([.horizontal, .bottom], 10)
+        .padding([.horizontal, .bottom], Self.padding)
     }
+
+    private static let padding: CGFloat = 10
+
+    /// Breite, die der Footer ohne Zeilenumbruch braucht – aus den Texten der aktiven Sprache
+    /// berechnet (Checkbox bzw. Auswahlmenü plus Ränder).
+    static let minimumWidth: CGFloat = {
+        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        func width(_ s: String) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: font]).width) }
+        let toggle = width(String(localized: "Launch at login")) + 22
+        let longestApp = TerminalApp.installed.map { width($0.displayName) }.max() ?? 0
+        let picker = width(String(localized: "Open in")) + 8 + longestApp + 32
+        return max(220, max(toggle, picker) + 2 * padding + 40)
+    }()
 }
 
 struct BookmarkEditor: View {

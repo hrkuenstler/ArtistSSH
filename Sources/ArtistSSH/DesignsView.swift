@@ -27,7 +27,7 @@ struct DesignsView: View {
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 420)
             .toolbar(removing: .sidebarToggle)
-            .sidebarCannotCollapse()
+            .sidebarCannotCollapse(minimumWidth: 220)
             .onDeleteCommand { deleteSelected() }
         } detail: {
             if let id = ui.selection {

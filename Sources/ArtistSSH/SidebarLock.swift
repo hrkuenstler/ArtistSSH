@@ -4,16 +4,28 @@ import AppKit
 extension View {
     /// Verhindert, dass die Seitenleiste eines NavigationSplitView zugeklappt werden kann
     /// (Ziehen der Trennlinie, Fenstergröße). Als Hintergrund in die Seitenleiste setzen.
-    func sidebarCannotCollapse() -> some View {
-        background(SidebarLock())
+    func sidebarCannotCollapse(minimumWidth: CGFloat) -> some View {
+        background(SidebarLock(minimumWidth: minimumWidth))
     }
 }
 
 private struct SidebarLock: NSViewRepresentable {
-    func makeNSView(context: Context) -> LockView { LockView() }
-    func updateNSView(_ view: LockView, context: Context) { view.scheduleApply() }
+    let minimumWidth: CGFloat
+
+    func makeNSView(context: Context) -> LockView {
+        let view = LockView()
+        view.minimumWidth = minimumWidth
+        return view
+    }
+
+    func updateNSView(_ view: LockView, context: Context) {
+        view.minimumWidth = minimumWidth
+        view.scheduleApply()
+    }
 
     final class LockView: NSView {
+        var minimumWidth: CGFloat = 0
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             scheduleApply()
@@ -31,6 +43,12 @@ private struct SidebarLock: NSViewRepresentable {
                     for item in controller.splitViewItems where item.behavior == .sidebar || item === controller.splitViewItems.first {
                         if item.canCollapse { item.canCollapse = false }
                         item.canCollapseFromWindowResize = false
+                        if item.minimumThickness < minimumWidth { item.minimumThickness = minimumWidth }
+                    }
+                    // Eine bereits schmalere Leiste (z.B. aus gespeicherter Fenstergröße) verbreitern
+                    if let sidebar = controller.splitViewItems.first,
+                       sidebar.viewController.view.frame.width < minimumWidth {
+                        split.setPosition(minimumWidth, ofDividerAt: 0)
                     }
                     return
                 }
