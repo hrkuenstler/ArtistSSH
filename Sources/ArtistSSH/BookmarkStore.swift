@@ -23,6 +23,7 @@ final class BookmarkStore: ObservableObject {
     let designsURL: URL
 
     init() {
+        Self.migrateDefaults()
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let dir = support.appendingPathComponent("ArtistSSH", isDirectory: true)
         // Daten der Vorversion ("SSHManager") übernehmen
@@ -47,6 +48,17 @@ final class BookmarkStore: ObservableObject {
             // Erster Start: vorhandene Bookmarks der Vorgänger-App automatisch übernehmen.
             bookmarks = (try? LegacyImporter.load()) ?? []
         }
+    }
+
+    /// Übernimmt Einstellungen aus der früheren Bundle-ID "local.artistssh".
+    private static func migrateDefaults() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: "migratedFromLocalID"),
+              let old = UserDefaults(suiteName: "local.artistssh") else { return }
+        for key in ["terminalApp", "defaultDesign"] where defaults.object(forKey: key) == nil {
+            if let value = old.object(forKey: key) { defaults.set(value, forKey: key) }
+        }
+        defaults.set(true, forKey: "migratedFromLocalID")
     }
 
     private func save() {

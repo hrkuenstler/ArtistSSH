@@ -12,7 +12,7 @@
 	<key>CFBundleExecutable</key>
 	<string>ArtistSSH</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.artistssh</string>
+	<string>io.github.hrkuenstler.artistssh</string>
 	<key>CFBundleName</key>
 	<string>ArtistSSH</string>
 	<key>CFBundleDisplayName</key>
@@ -20,7 +20,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
@@ -29,6 +29,10 @@
 	<string>AppIcon</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>ArtistSSH opens SSH connections in Terminal or iTerm.</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 hrkuenstler. MIT License.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

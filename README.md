@@ -1,3 +1,5 @@
+<img src="Resources/AppIcon.png" width="128" alt="ArtistSSH icon">
+
 # ArtistSSH
 
 **English** · [Deutsch](README.de.md)
@@ -34,13 +36,25 @@ defined by designs:
 
 Passwords are deliberately not stored; use SSH keys or `ssh-agent` instead.
 
-## Build and install
+## Installation
+
+Requirements: Mac with Apple Silicon, macOS 15 or later.
+
+1. Download `ArtistSSH-<version>-arm64.zip` from
+   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) and unzip it.
+2. Move `ArtistSSH.app` to `/Applications`.
+3. The app is not notarized by Apple, so macOS blocks it on first launch. Open it once,
+   then go to System Settings › Privacy & Security and click "Open Anyway".
+   Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/ArtistSSH.app`
+
+## Build from source
 
 Only the Xcode Command Line Tools are required (`xcode-select --install`).
 
 ```sh
 make install   # builds, copies to /Applications and launches
 make run       # builds and launches from build/
+make release   # builds build/ArtistSSH-<version>-arm64.zip (+ .sha256)
 make clean
 swift scripts/make-icon.swift   # regenerate the app icon (Resources/AppIcon.icns)
 ```
@@ -63,3 +77,7 @@ Source strings in the code are English. German translations live in
 
 The Command Line Tools do not ship the SwiftUI macro plugin, so `@State` is not used.
 View state lives in small `ObservableObject` classes instead.
+
+## License
+
+[MIT](LICENSE)

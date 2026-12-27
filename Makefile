@@ -1,7 +1,7 @@
 APP := build/ArtistSSH.app
 DEST ?= /Applications
 
-.PHONY: app install run clean
+.PHONY: app install run release clean
 
 app:
 	./scripts/build-app.sh
@@ -16,6 +16,9 @@ install: app
 
 run: app
 	open "$(APP)"
+
+release:
+	./scripts/release.sh
 
 clean:
 	rm -rf .build build

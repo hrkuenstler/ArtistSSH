@@ -263,11 +263,11 @@ struct DesignPreview: View {
                     .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Last login: Sun Dec 27 11:42:24 on ttys004").foregroundStyle(fg)
-                    Text("Linux raspberrypi5 6.12 aarch64").foregroundStyle(fg)
+                    Text(verbatim: "Last login: Mon Jan  5 09:41:00 on ttys001").foregroundStyle(fg)
+                    Text(verbatim: "Linux server 6.12.0 aarch64").foregroundStyle(fg)
                     Text("Important: bold text").bold().foregroundStyle(bold)
                     HStack(spacing: 0) {
-                        Text("user@host:~ $ ").foregroundStyle(fg)
+                        Text(verbatim: "user@server:~ $ ").foregroundStyle(fg)
                         Rectangle().fill(cursor).frame(width: CGFloat(design.fontSize) * 0.6,
                                                        height: CGFloat(design.fontSize) * 1.15)
                     }
