@@ -174,6 +174,9 @@ struct ManagerView: View {
                 .labelStyle(.titleAndIcon)
         }
         .buttonStyle(.borderedProminent)
+        // Fixed dark tint: older SDKs ignore the tint and draw it dark anyway, newer SDKs
+        // (Xcode 26.3) would otherwise use the blue accent color
+        .tint(Color(white: 0.18))
         .controlSize(.large)
         .disabled(ui.selection == nil)
         .keyboardShortcut(.return, modifiers: .command)

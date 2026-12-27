@@ -1,7 +1,8 @@
 #!/bin/bash
 # Packs build/ArtistSSH.app into a disk image:
 #   build/ArtistSSH-<Version>-arm64.dmg
-# Opening it shows a window with the app and a link to Applications to drag it onto.
+# Opening it shows a window with the app and a link to Applications to drag it onto, plus a
+# link that opens System Settings › Privacy & Security ("Open Anyway" on first launch).
 # The window layout is set via Finder (macOS may ask once to allow controlling Finder).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +22,8 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
+LINK="Privacy & Security.webloc"
+swift scripts/make-dmg-link.swift "$STAGE/$LINK"
 mkdir "$STAGE/.background"
 swift scripts/make-dmg-background.swift "$STAGE/.background"
 tiffutil -cathidpicheck "$STAGE/.background/background.png" "$STAGE/.background/background@2x.png" \
@@ -32,7 +35,7 @@ hdiutil create -quiet -srcfolder "$STAGE" -volname "$VOL" -fs HFS+ -format UDRW 
 DEV=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk '/Apple_HFS/ {print $1}')
 trap 'hdiutil detach "$DEV" -force -quiet 2>/dev/null || true; rm -rf "$STAGE"' EXIT
 
-# Window: 660×400 content, no toolbar, icons at the positions of the background arrow
+# Window: 660×500 content, no toolbar, icons at the positions drawn in the background
 osascript <<EOF
 tell application "Finder"
     tell disk "$VOL"
@@ -40,14 +43,16 @@ tell application "Finder"
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
-        set bounds of container window to {200, 120, 860, 548}
+        set bounds of container window to {200, 120, 860, 648}
         set opts to icon view options of container window
         set arrangement of opts to not arranged
         set icon size of opts to 128
         set text size of opts to 13
         set background picture of opts to file ".background:background.tiff"
-        set position of item "ArtistSSH.app" of container window to {165, 185}
-        set position of item "Applications" of container window to {495, 185}
+        set position of item "ArtistSSH.app" of container window to {165, 140}
+        set position of item "Applications" of container window to {495, 140}
+        set position of item "$LINK" of container window to {150, 385}
+        set extension hidden of item "$LINK" to true
         update without registering applications
         delay 1
         close
