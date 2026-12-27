@@ -25,7 +25,7 @@ struct ManagerView: View {
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: SettingsFooter.minimumWidth, ideal: max(240, SettingsFooter.minimumWidth), max: 420)
+            .navigationSplitViewColumnWidth(min: SettingsFooter.minimumWidth, ideal: SettingsFooter.minimumWidth, max: 420)
             .toolbar(removing: .sidebarToggle)
             .sidebarCannotCollapse(minimumWidth: SettingsFooter.minimumWidth)
             .onDeleteCommand { if let id = ui.selection { delete(id) } }
@@ -120,12 +120,19 @@ struct SettingsFooter: View {
                 // Gespeichertes Terminal nicht mehr installiert → Terminal.app
                 terminal = TerminalApp.current.rawValue
             }
-            if let ssh = sshInfo.client {
-                Text(verbatim: "ssh: \(ssh)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
+            if let path = sshInfo.path {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "ssh: \(path)")
+                        .truncationMode(.middle)
+                    if let version = sshInfo.version {
+                        Text(verbatim: version)
+                            .truncationMode(.tail)
+                    }
+                }
+                .lineLimit(1)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .help([path, sshInfo.version].compactMap { $0 }.joined(separator: "\n"))
             } else if sshInfo.checked {
                 Label("No ssh client found", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
@@ -156,7 +163,7 @@ struct SettingsFooter: View {
         let toggle = width(String(localized: "Launch at login")) + 22
         let longestApp = TerminalApp.installed.map { width($0.displayName) }.max() ?? 0
         let picker = width(String(localized: "Open in")) + 8 + longestApp + 32
-        return max(220, max(toggle, picker) + 2 * padding + 40)
+        return max(170, max(toggle, picker) + 2 * padding + 16)
     }()
 }
 
@@ -265,20 +272,22 @@ final class ManagerUIState: ObservableObject {
 /// Ermittelt über die Login-Shell, welcher ssh-Client verwendet wird (Pfad und Version).
 @MainActor
 final class SSHClientInfo: ObservableObject {
-    @Published var client: String?
+    @Published var path: String?
+    @Published var version: String?
     @Published var checked = false
 
     init() {
         Task.detached {
             let result = Self.detect()
             await MainActor.run {
-                self.client = result
+                self.path = result?.path
+                self.version = result?.version
                 self.checked = true
             }
         }
     }
 
-    nonisolated private static func detect() -> String? {
+    nonisolated private static func detect() -> (path: String, version: String?)? {
         let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
         let p = Process()
         p.executableURL = URL(fileURLWithPath: shell)
@@ -294,8 +303,8 @@ final class SSHClientInfo: ObservableObject {
             .split(whereSeparator: \.isNewline).map(String.init)
         guard let path = lines.first(where: { $0.hasPrefix("/") }) else { return nil }
         let version = lines.last(where: { !$0.hasPrefix("/") })?
-            .split(separator: ",").first.map(String.init) ?? ""
-        return version.isEmpty ? path : "\(path) · \(version)"
+            .split(separator: ",").first.map(String.init)
+        return (path, version)
     }
 }
 
