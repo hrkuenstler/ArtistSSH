@@ -11,7 +11,7 @@ struct ManagerView: View {
         NavigationSplitView {
             List(selection: $ui.selection) {
                 ForEach(store.groups, id: \.self) { group in
-                    Section(group) {
+                    Section {
                         ForEach(store.bookmarks(in: group)) { b in
                             Label(b.name, systemImage: "server.rack")
                                 .tag(b.id)
@@ -22,6 +22,9 @@ struct ManagerView: View {
                                     Button("Delete", role: .destructive) { delete(b.id) }
                                 }
                         }
+                    } header: {
+                        Text(verbatim: group)
+                            .contextMenu { GroupActionButtons(group: group) }
                     }
                 }
             }
@@ -30,9 +33,11 @@ struct ManagerView: View {
             .sidebarCannotCollapse(minimumWidth: SettingsFooter.minimumWidth)
             .onDeleteCommand { if let id = ui.selection { delete(id) } }
             .safeAreaInset(edge: .bottom) { SettingsFooter() }
+            .environmentObject(ui)
         } detail: {
             if let id = ui.selection, let binding = store.binding(for: id) {
                 BookmarkEditor(bookmark: binding)
+                    .environmentObject(ui)
                     .id(id)
             } else {
                 ContentUnavailableView("No Connection Selected",
@@ -112,6 +117,31 @@ struct ManagerView: View {
             Button("Cancel", role: .cancel) { ui.pendingDelete = nil }
         } message: {
             Text("This cannot be undone.")
+        }
+        .alert("Rename Group", isPresented: Binding(get: { ui.renamingGroup != nil },
+                                                    set: { if !$0 { ui.renamingGroup = nil } })) {
+            TextField("Name", text: $ui.groupNameInput)
+            Button("Rename") {
+                if let old = ui.renamingGroup { store.renameGroup(old, to: ui.groupNameInput) }
+                ui.renamingGroup = nil
+            }
+            Button("Cancel", role: .cancel) { ui.renamingGroup = nil }
+        } message: {
+            Text("Enter a new name for “\(ui.renamingGroup ?? "")”.")
+        }
+        .confirmationDialog(
+            Text("Delete group “\(ui.deletingGroup ?? "")”?"),
+            isPresented: Binding(get: { ui.deletingGroup != nil },
+                                 set: { if !$0 { ui.deletingGroup = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Group", role: .destructive) {
+                if let g = ui.deletingGroup { store.deleteGroup(g) }
+                ui.deletingGroup = nil
+            }
+            Button("Cancel", role: .cancel) { ui.deletingGroup = nil }
+        } message: {
+            Text("Its \(store.bookmarks(in: ui.deletingGroup ?? "").count) connection(s) will be moved to “\(BookmarkStore.defaultGroup)”.")
         }
     }
 
@@ -255,6 +285,8 @@ struct BookmarkEditor: View {
                             groupPrompt.name = ""
                             groupPrompt.isPresented = true
                         }
+                        Divider()
+                        GroupActionButtons(group: bookmark.group)
                     } label: {
                         Text(verbatim: bookmark.group)
                     }
@@ -350,6 +382,10 @@ struct BookmarkEditor: View {
 
 @MainActor
 final class ManagerUIState: ObservableObject {
+    /// Gruppe, die gerade umbenannt bzw. gelöscht werden soll
+    @Published var renamingGroup: String?
+    @Published var groupNameInput = ""
+    @Published var deletingGroup: String?
     @Published var pendingDelete: UUID?
     @Published var selection: UUID?
     @Published var importMessage: String?
@@ -421,4 +457,21 @@ struct ThemeSwatch: View {
 final class GroupPromptState: ObservableObject {
     @Published var isPresented = false
     @Published var name = ""
+}
+
+/// Menüeinträge "Gruppe umbenennen …" / "Gruppe löschen …" für Seitenleiste und Editor.
+struct GroupActionButtons: View {
+    let group: String
+    @EnvironmentObject private var ui: ManagerUIState
+
+    var body: some View {
+        Button("Rename Group…") {
+            ui.groupNameInput = group
+            ui.renamingGroup = group
+        }
+        Button("Delete Group…", role: .destructive) {
+            ui.deletingGroup = group
+        }
+        .disabled(group == BookmarkStore.defaultGroup)
+    }
 }

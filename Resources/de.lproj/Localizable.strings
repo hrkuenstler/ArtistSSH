@@ -100,3 +100,11 @@
 "New Group" = "Neue Gruppe";
 "Create" = "Erstellen";
 "The connection will be moved to the new group." = "Die Verbindung wird in die neue Gruppe verschoben.";
+"Rename Group…" = "Gruppe umbenennen …";
+"Delete Group…" = "Gruppe löschen …";
+"Rename Group" = "Gruppe umbenennen";
+"Rename" = "Umbenennen";
+"Enter a new name for “%@”." = "Neuer Name für „%@“.";
+"Delete group “%@”?" = "Gruppe „%@“ löschen?";
+"Delete Group" = "Gruppe löschen";
+"Its %lld connection(s) will be moved to “%@”." = "Die %lld Verbindung(en) darin werden nach „%@“ verschoben.";

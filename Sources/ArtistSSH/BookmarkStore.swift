@@ -249,6 +249,27 @@ final class BookmarkStore: ObservableObject {
         return b
     }
 
+    static let defaultGroup = "Main"
+
+    /// Benennt eine Gruppe um; entspricht der neue Name (ohne Groß-/Kleinschreibung) einer
+    /// anderen vorhandenen Gruppe, werden beide zusammengelegt.
+    func renameGroup(_ old: String, to newName: String) {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != old else { return }
+        let target = groups.first { $0 != old && $0.caseInsensitiveCompare(name) == .orderedSame } ?? name
+        for i in bookmarks.indices where bookmarks[i].group == old {
+            bookmarks[i].group = target
+        }
+    }
+
+    /// Löscht eine Gruppe; ihre Verbindungen wandern nach "Main".
+    func deleteGroup(_ group: String) {
+        guard group != Self.defaultGroup else { return }
+        for i in bookmarks.indices where bookmarks[i].group == group {
+            bookmarks[i].group = Self.defaultGroup
+        }
+    }
+
     func delete(_ id: UUID) {
         bookmarks.removeAll { $0.id == id }
     }
