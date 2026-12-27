@@ -111,10 +111,15 @@ struct SettingsFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
-            Picker("Open in", selection: $terminal) {
-                ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Open in")
+                    .foregroundStyle(.secondary)
+                Picker("Open in", selection: $terminal) {
+                    ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
+                }
+                .labelsHidden()
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .fixedSize()
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
                 // Gespeichertes Terminal nicht mehr installiert → Terminal.app
@@ -162,7 +167,7 @@ struct SettingsFooter: View {
         func width(_ s: String) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: font]).width) }
         let toggle = width(String(localized: "Launch at login")) + 22
         let longestApp = TerminalApp.installed.map { width($0.displayName) }.max() ?? 0
-        let picker = width(String(localized: "Open in")) + 8 + longestApp + 32
+        let picker = max(width(String(localized: "Open in")), longestApp + 40)
         return max(170, max(toggle, picker) + 2 * padding + 16)
     }()
 }
