@@ -223,6 +223,7 @@ struct BookmarkEditor: View {
     @Binding var bookmark: Bookmark
     @EnvironmentObject private var store: BookmarkStore
     @Environment(\.openWindow) private var openWindow
+    @StateObject private var groupPrompt = GroupPromptState()
 
     var body: some View {
         Form {
@@ -236,14 +237,27 @@ struct BookmarkEditor: View {
                 TextField("Host", text: $bookmark.host, prompt: Text("hostname or IP"))
                 TextField("User", text: $bookmark.user, prompt: Text("optional"))
                 TextField("Port", value: $bookmark.port, format: .number.grouping(.never))
-                HStack {
-                    TextField("Group", text: $bookmark.group)
+                LabeledContent("Group") {
                     Menu {
                         ForEach(store.groups, id: \.self) { g in
-                            Button(g) { bookmark.group = g }
+                            Button {
+                                bookmark.group = g
+                            } label: {
+                                if g == bookmark.group {
+                                    Label(g, systemImage: "checkmark")
+                                } else {
+                                    Text(verbatim: g)
+                                }
+                            }
                         }
-                    } label: { Image(systemName: "chevron.down") }
-                    .menuStyle(.borderlessButton)
+                        Divider()
+                        Button("New Group…") {
+                            groupPrompt.name = ""
+                            groupPrompt.isPresented = true
+                        }
+                    } label: {
+                        Text(verbatim: bookmark.group)
+                    }
                     .fixedSize()
                 }
             }
@@ -303,7 +317,22 @@ struct BookmarkEditor: View {
             }
         }
         .formStyle(.grouped)
+        .alert("New Group", isPresented: $groupPrompt.isPresented) {
+            TextField("Name", text: $groupPrompt.name)
+            Button("Create") { createGroup() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The connection will be moved to the new group.")
+        }
         .hardTopEdge()
+    }
+
+    /// Verschiebt die Verbindung in eine neue Gruppe; ein vorhandener Name (ohne Beachtung der
+    /// Groß-/Kleinschreibung) wird wiederverwendet.
+    private func createGroup() {
+        let name = groupPrompt.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        bookmark.group = store.groups.first { $0.caseInsensitiveCompare(name) == .orderedSame } ?? name
     }
 
     private func chooseKey() {
@@ -386,4 +415,10 @@ struct ThemeSwatch: View {
         Color(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255,
               blue: Double(hex & 0xff) / 255)
     }
+}
+
+@MainActor
+final class GroupPromptState: ObservableObject {
+    @Published var isPresented = false
+    @Published var name = ""
 }
