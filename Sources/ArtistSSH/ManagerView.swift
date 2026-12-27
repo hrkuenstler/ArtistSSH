@@ -71,23 +71,31 @@ struct ManagerView: View {
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
                     Label("New", systemImage: "plus")
+                        .imageScale(.large)
                 }
+                .controlSize(.large)
                 .help("New Connection")
                 Button { if let id = ui.selection { ui.selection = store.duplicate(id)?.id } } label: {
                     Label("Duplicate", systemImage: "plus.square.on.square")
+                        .imageScale(.large)
                 }
                 .disabled(ui.selection == nil)
+                .controlSize(.large)
                 .help("Duplicate")
                 Button { if let id = ui.selection { delete(id) } } label: {
                     Label("Delete", systemImage: "trash")
+                        .imageScale(.large)
                 }
                 .disabled(ui.selection == nil)
+                .controlSize(.large)
                 .help("Delete")
                 Button {
                     openWindow(id: "designs")
                 } label: {
                     Label("Designs", systemImage: "paintpalette")
+                        .imageScale(.large)
                 }
+                .controlSize(.large)
                 .help("Manage terminal designs")
                 Menu {
                     Button("From ~/.ssh/config") { runImport { store.importSSHConfig() } }
@@ -97,7 +105,9 @@ struct ManagerView: View {
                     }
                 } label: {
                     Label("Import", systemImage: "square.and.arrow.down")
+                        .imageScale(.large)
                 }
+                .controlSize(.large)
                 .help("Import connections")
             }
         }
@@ -164,6 +174,7 @@ struct ManagerView: View {
                 .labelStyle(.titleAndIcon)
         }
         .buttonStyle(.borderedProminent)
+        .controlSize(.large)
         .disabled(ui.selection == nil)
         .keyboardShortcut(.return, modifiers: .command)
         .help("Connect (⌘↩)")
