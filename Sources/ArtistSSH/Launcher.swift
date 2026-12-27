@@ -16,7 +16,7 @@ enum TerminalApp: String, CaseIterable, Identifiable {
 enum Launcher {
     static func connect(_ bookmark: Bookmark, design: TerminalDesign) {
         guard !bookmark.host.trimmingCharacters(in: .whitespaces).isEmpty else {
-            showError("Für „\(bookmark.name)“ ist kein Host eingetragen.")
+            showError(String(localized: "No host is set for “\(bookmark.name)”."))
             return
         }
         run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""))
@@ -92,9 +92,8 @@ enum Launcher {
         NSAppleScript(source: source)?.executeAndReturnError(&error)
         if let error {
             let msg = error[NSAppleScript.errorMessage] as? String ?? "\(error)"
-            showError("Das Terminal konnte nicht geöffnet werden:\n\(msg)\n\n"
-                + "Prüfe unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, "
-                + "ob ArtistSSH \(TerminalApp.current.rawValue) steuern darf.")
+            let app = TerminalApp.current.rawValue
+            showError(String(localized: "The terminal could not be opened:\n\(msg)\n\nCheck System Settings › Privacy & Security › Automation to make sure ArtistSSH is allowed to control \(app)."))
         }
     }
 

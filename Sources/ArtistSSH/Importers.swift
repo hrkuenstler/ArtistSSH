@@ -11,7 +11,7 @@ enum LegacyImporter {
 
     enum ImportError: LocalizedError {
         case unreadable
-        var errorDescription: String? { "Die vorhandenen Bookmarks konnten nicht gelesen werden." }
+        var errorDescription: String? { String(localized: "The existing bookmarks could not be read.") }
     }
 
     static func load(from url: URL = defaultURL) throws -> [Bookmark] {

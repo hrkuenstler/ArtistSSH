@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>ArtistSSH</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +28,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>ArtistSSH öffnet SSH-Verbindungen in Terminal bzw. iTerm.</string>
+	<string>ArtistSSH opens SSH connections in Terminal or iTerm.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

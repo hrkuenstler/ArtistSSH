@@ -106,7 +106,7 @@ final class BookmarkStore: ObservableObject {
         var d = source
         d.id = UUID().uuidString
         d.keepProfile = false
-        d.name = name ?? "\(source.name) Kopie"
+        d.name = name ?? String(localized: "\(source.name) Copy")
         designs.append(d)
         return d.id
     }
@@ -160,7 +160,7 @@ final class BookmarkStore: ObservableObject {
     func duplicate(_ id: UUID) -> Bookmark? {
         guard var b = bookmarks.first(where: { $0.id == id }) else { return nil }
         b.id = UUID()
-        b.name += " Kopie"
+        b.name = String(localized: "\(b.name) Copy")
         bookmarks.append(b)
         return b
     }

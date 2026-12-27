@@ -34,7 +34,7 @@ struct MenuContent: View {
     var body: some View {
         let groups = store.groups
         if store.bookmarks.isEmpty {
-            Text("Keine Verbindungen")
+            Text("No Connections")
         } else if groups.count == 1 {
             bookmarkButtons(store.bookmarks(in: groups[0]))
         } else {
@@ -54,16 +54,16 @@ struct MenuContent: View {
         }
 
         Divider()
-        Button("Verbindungen verwalten …") {
+        Button("Manage Connections…") {
             openWindow(id: "manager")
             NSApp.activate()
         }
         .keyboardShortcut(",")
-        Button("Designs …") {
+        Button("Designs…") {
             openWindow(id: "designs")
             NSApp.activate()
         }
-        Button("Beenden") { NSApp.terminate(nil) }
+        Button("Quit ArtistSSH") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 

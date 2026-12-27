@@ -16,10 +16,10 @@ struct ManagerView: View {
                             Label(b.name, systemImage: "server.rack")
                                 .tag(b.id)
                                 .contextMenu {
-                                    Button("Verbinden") { store.connect(b) }
-                                    Button("Duplizieren") { ui.selection = store.duplicate(b.id)?.id }
+                                    Button("Connect") { store.connect(b) }
+                                    Button("Duplicate") { ui.selection = store.duplicate(b.id)?.id }
                                     Divider()
-                                    Button("Löschen", role: .destructive) { delete(b.id) }
+                                    Button("Delete", role: .destructive) { delete(b.id) }
                                 }
                         }
                     }
@@ -33,45 +33,45 @@ struct ManagerView: View {
                 BookmarkEditor(bookmark: binding)
                     .id(id)
             } else {
-                ContentUnavailableView("Keine Verbindung ausgewählt",
+                ContentUnavailableView("No Connection Selected",
                                        systemImage: "terminal",
-                                       description: Text("Wähle links eine Verbindung oder lege mit + eine neue an."))
+                                       description: Text("Select a connection on the left or create a new one with +."))
             }
         }
         .toolbar {
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
-                    Label("Neu", systemImage: "plus")
+                    Label("New", systemImage: "plus")
                 }
-                .help("Neue Verbindung")
+                .help("New Connection")
                 Button { if let id = ui.selection { ui.selection = store.duplicate(id)?.id } } label: {
-                    Label("Duplizieren", systemImage: "plus.square.on.square")
+                    Label("Duplicate", systemImage: "plus.square.on.square")
                 }
                 .disabled(ui.selection == nil)
-                .help("Duplizieren")
+                .help("Duplicate")
                 Button { if let id = ui.selection { delete(id) } } label: {
-                    Label("Löschen", systemImage: "trash")
+                    Label("Delete", systemImage: "trash")
                 }
                 .disabled(ui.selection == nil)
-                .help("Löschen")
+                .help("Delete")
                 Button {
                     openWindow(id: "designs")
                 } label: {
                     Label("Designs", systemImage: "paintpalette")
                 }
-                .help("Terminal-Designs verwalten")
+                .help("Manage terminal designs")
                 Button { importLegacy() } label: {
-                    Label("Bookmarks importieren", systemImage: "square.and.arrow.down")
+                    Label("Import Bookmarks", systemImage: "square.and.arrow.down")
                 }
-                .help("Vorhandene Bookmarks übernehmen")
+                .help("Import existing bookmarks")
                 Button {
                     if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
                 } label: {
-                    Label("Verbinden", systemImage: "play.fill")
+                    Label("Connect", systemImage: "play.fill")
                 }
                 .disabled(ui.selection == nil)
                 .keyboardShortcut(.return, modifiers: .command)
-                .help("Verbinden (⌘↩)")
+                .help("Connect (⌘↩)")
             }
         }
         .alert("Import", isPresented: Binding(get: { ui.importMessage != nil },
@@ -94,7 +94,7 @@ struct ManagerView: View {
     private func importLegacy() {
         do {
             let n = try store.importLegacy()
-            ui.importMessage = n == 0 ? "Keine neuen Verbindungen gefunden." : "\(n) Verbindung(en) importiert."
+            ui.importMessage = n == 0 ? String(localized: "No new connections found.") : String(localized: "\(n) connection(s) imported.")
         } catch {
             ui.importMessage = error.localizedDescription
         }
@@ -108,10 +108,10 @@ struct SettingsFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
-            Picker("Öffnen in", selection: $terminal) {
+            Picker("Open in", selection: $terminal) {
                 ForEach(TerminalApp.allCases) { Text($0.rawValue).tag($0.rawValue) }
             }
-            Toggle("Bei Anmeldung starten", isOn: $login.enabled)
+            Toggle("Launch at login", isOn: $login.enabled)
                 .onChange(of: login.enabled) { _, on in
                     do {
                         if on { try SMAppService.mainApp.register() }
@@ -133,13 +133,13 @@ struct BookmarkEditor: View {
 
     var body: some View {
         Form {
-            Section("Verbindung") {
+            Section("Connection") {
                 TextField("Name", text: $bookmark.name)
-                TextField("Host", text: $bookmark.host, prompt: Text("hostname oder IP"))
-                TextField("Benutzer", text: $bookmark.user, prompt: Text("optional"))
+                TextField("Host", text: $bookmark.host, prompt: Text("hostname or IP"))
+                TextField("User", text: $bookmark.user, prompt: Text("optional"))
                 TextField("Port", value: $bookmark.port, format: .number.grouping(.never))
                 HStack {
-                    TextField("Gruppe", text: $bookmark.group)
+                    TextField("Group", text: $bookmark.group)
                     Menu {
                         ForEach(store.groups, id: \.self) { g in
                             Button(g) { bookmark.group = g }
@@ -149,26 +149,26 @@ struct BookmarkEditor: View {
                     .fixedSize()
                 }
             }
-            Section("Authentifizierung") {
+            Section("Authentication") {
                 HStack {
-                    TextField("Schlüsseldatei", text: $bookmark.identityFile, prompt: Text("optional, z.B. ~/.ssh/id_ed25519"))
-                    Button("Auswählen …") { chooseKey() }
+                    TextField("Key file", text: $bookmark.identityFile, prompt: Text("optional, e.g. ~/.ssh/id_ed25519"))
+                    Button("Choose…") { chooseKey() }
                 }
             }
-            Section("Erweitert") {
-                TextField("Port-Forwards", text: $bookmark.forwards,
-                          prompt: Text("eine Zeile je Forward: L 8080:localhost:80 · R 9000:localhost:9000 · D 1080"),
+            Section("Advanced") {
+                TextField("Port forwards", text: $bookmark.forwards,
+                          prompt: Text("one forward per line: L 8080:localhost:80 · R 9000:localhost:9000 · D 1080"),
                           axis: .vertical)
                     .lineLimit(2...6)
-                TextField("Weitere ssh-Optionen", text: $bookmark.extraOptions, prompt: Text("z.B. -A -o ServerAliveInterval=30"))
-                TextField("Befehl nach Login", text: $bookmark.remoteCommand, prompt: Text("optional, z.B. tmux attach || tmux"))
+                TextField("Additional ssh options", text: $bookmark.extraOptions, prompt: Text("e.g. -A -o ServerAliveInterval=30"))
+                TextField("Command after login", text: $bookmark.remoteCommand, prompt: Text("optional, e.g. tmux attach || tmux"))
             }
-            Section("Terminalfenster") {
+            Section("Terminal Window") {
                 Picker("Design", selection: $bookmark.designID) {
                     HStack {
                         ThemeSwatch(background: hexValue(store.defaultDesign.background),
                                     text: hexValue(store.defaultDesign.text))
-                        Text("Standard (\(store.defaultDesign.name))")
+                        Text("Default (\(store.defaultDesign.name))")
                     }
                     .tag("")
                     Divider()
@@ -183,25 +183,25 @@ struct BookmarkEditor: View {
                 DesignPreview(design: store.design(for: bookmark))
                 HStack {
                     Spacer()
-                    Button("Designs bearbeiten …") {
+                    Button("Edit Designs…") {
                         openWindow(id: "designs")
                         NSApp.activate()
                     }
                 }
-                Toggle("Verbindungsname als Fenstertitel", isOn: $bookmark.titleFromName)
-                Toggle("Fenster nach dem Logout schließen", isOn: $bookmark.closeOnExit)
+                Toggle("Use connection name as window title", isOn: $bookmark.titleFromName)
+                Toggle("Close window after logout", isOn: $bookmark.closeOnExit)
             }
-            Section("Befehl") {
+            Section("Command") {
                 Text(bookmark.commandLine)
                     .font(.system(.body, design: .monospaced))
                     .textSelection(.enabled)
                 HStack {
                     Spacer()
-                    Button("Kopieren") {
+                    Button("Copy") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(bookmark.commandLine, forType: .string)
                     }
-                    Button("Verbinden") { store.connect(bookmark) }
+                    Button("Connect") { store.connect(bookmark) }
                         .buttonStyle(.borderedProminent)
                 }
             }

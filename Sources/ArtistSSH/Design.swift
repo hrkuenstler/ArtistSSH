@@ -4,7 +4,7 @@ import Foundation
 /// eigene Designs werden in designs.json gespeichert.
 struct TerminalDesign: Identifiable, Codable, Hashable {
     var id = UUID().uuidString
-    var name = "Neues Design"
+    var name = String(localized: "New Design")
     /// true: Terminal-Profil unverändert lassen (nur Basisprofil wird ggf. gesetzt).
     var keepProfile = false
     /// Terminal-/iTerm-Profil, das vor den eigenen Einstellungen angewendet wird (optional).
@@ -26,11 +26,11 @@ struct TerminalDesign: Identifiable, Codable, Hashable {
     static let builtIns: [TerminalDesign] = {
         var standard = TerminalDesign()
         standard.id = standardID
-        standard.name = "ArtistSSH Standard"
+        standard.name = String(localized: "ArtistSSH Default")
 
         var profile = TerminalDesign()
         profile.id = profileID
-        profile.name = "Terminal-Profil (unverändert)"
+        profile.name = String(localized: "Terminal Profile (unchanged)")
         profile.keepProfile = true
         profile.background = "#FFFFFF"
         profile.text = "#000000"
@@ -41,10 +41,10 @@ struct TerminalDesign: Identifiable, Codable, Hashable {
 
     /// Farbvorlagen für neue eigene Designs.
     static let templates: [TerminalDesign] = [
-        template("Grün auf Schwarz", "#000000", "#28FE14", "#28FE14", "#38FE27"),
-        template("Ozean", "#224FBC", "#FFFFFF", "#FFFFFF", "#7F7F7F"),
-        template("Gras", "#13773D", "#FFF0A5", "#FFB03B", "#8E2800"),
-        template("Schwarz auf Weiß", "#FFFFFF", "#000000", "#000000", "#7F7F7F"),
+        template(String(localized: "Green on Black"), "#000000", "#28FE14", "#28FE14", "#38FE27"),
+        template(String(localized: "Ocean"), "#224FBC", "#FFFFFF", "#FFFFFF", "#7F7F7F"),
+        template(String(localized: "Grass"), "#13773D", "#FFF0A5", "#FFB03B", "#8E2800"),
+        template(String(localized: "Black on White"), "#FFFFFF", "#000000", "#000000", "#7F7F7F"),
         template("Novel", "#DFDBC3", "#3B2322", "#3B2322", "#3A2322"),
         template("Solarized Dark", "#002B36", "#839496", "#93A1A1", "#93A1A1"),
     ]

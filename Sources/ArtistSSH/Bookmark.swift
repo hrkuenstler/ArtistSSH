@@ -3,7 +3,7 @@ import Foundation
 /// Eine gespeicherte SSH-Verbindung.
 struct Bookmark: Identifiable, Codable, Hashable {
     var id = UUID()
-    var name = "Neue Verbindung"
+    var name = String(localized: "New Connection")
     var host = ""
     var user = ""
     var port = 22

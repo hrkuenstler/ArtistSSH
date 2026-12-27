@@ -1,0 +1,65 @@
+# ArtistSSH
+
+[English](README.md) · **Deutsch**
+
+SSH-Verbindungsmanager für macOS, nativ für Apple Silicon (arm64). Verbindungen speichern,
+gruppieren und mit einem Klick in Terminal oder iTerm2 öffnen. Nur SSH.
+
+ArtistSSH ist an JellyfiSSH angelehnt, das es für neue Macs nicht mehr gibt (nur Intel,
+läuft nur über Rosetta). Vorhandene JellyfiSSH-Bookmarks werden beim ersten Start
+automatisch übernommen.
+
+## Funktionen
+
+- Verwaltungsfenster beim Start, App im Dock und zusätzlich in der Menüleiste
+  (bei mehreren Gruppen als Untermenüs)
+- Pro Verbindung: Host, Benutzer, Port, Gruppe, Schlüsseldatei, Port-Forwards (L/R/D),
+  weitere ssh-Optionen, Befehl nach Login
+- Vorschau der erzeugten `ssh`-Kommandozeile mit Kopieren-Knopf
+- Hosts aus `~/.ssh/config` erscheinen zusätzlich im Menü
+- Auswahl Terminal oder iTerm, Option „Bei Anmeldung starten“
+- Auf Englisch (en-US) und Deutsch (de-DE), richtet sich nach der Systemsprache von macOS
+
+### Designs
+
+Das Aussehen des Terminalfensters (Farben, Schrift, Fenstergröße, optionales Basisprofil)
+wird über Designs festgelegt:
+
+- Mitgeliefert und schreibgeschützt: **ArtistSSH Standard** (weiß auf schwarz, Monaco 13,
+  140×40) und **Terminal-Profil** (lässt das Terminal unverändert)
+- Eigene Designs entstehen als Kopie eines vorhandenen Designs oder aus einer Farbvorlage,
+  mit Live-Vorschau und „Im Terminal testen“
+- Ein Design ist das globale Standard-Design (Stern). Jede Verbindung nutzt entweder den
+  Standard oder ein fest zugeordnetes Design.
+
+Passwörter werden bewusst nicht gespeichert, dafür SSH-Schlüssel bzw. `ssh-agent` nutzen.
+
+## Bauen und installieren
+
+Benötigt nur die Xcode Command Line Tools (`xcode-select --install`).
+
+```sh
+make install   # baut, kopiert nach /Applications und startet
+make run       # baut und startet aus build/
+make clean
+swift scripts/make-icon.swift   # App-Icon neu erzeugen (Resources/AppIcon.icns)
+```
+
+Beim ersten Verbinden fragt macOS, ob ArtistSSH Terminal bzw. iTerm steuern darf.
+Das lässt sich unter Systemeinstellungen › Datenschutz & Sicherheit › Automation ändern.
+
+## Daten
+
+`~/Library/Application Support/ArtistSSH/`: `bookmarks.json` (Verbindungen) und
+`designs.json` (eigene Designs)
+
+## Lokalisierung
+
+Die Texte im Code sind englisch. Die deutschen Übersetzungen stehen in
+`Resources/de.lproj/Localizable.strings` (Schlüssel = englischer Text) und
+`Resources/de.lproj/InfoPlist.strings`.
+
+## Hinweis zum Code
+
+Die Command Line Tools enthalten das SwiftUI-Makro-Plugin nicht, deshalb wird `@State` nicht
+verwendet. Der Ansichtszustand liegt stattdessen in kleinen `ObservableObject`-Klassen.
