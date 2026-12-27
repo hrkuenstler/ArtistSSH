@@ -1,5 +1,5 @@
 #!/bin/bash
-# Baut ArtistSSH als arm64-Release und packt es in build/ArtistSSH.app
+# Builds ArtistSSH as an arm64 release and packs it into build/ArtistSSH.app
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,6 +14,6 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
-# Ad-hoc-Signatur (reicht für den eigenen Mac)
+# Ad-hoc signature (enough for your own Mac)
 codesign --force --sign - "$APP"
-echo "Fertig: $APP"
+echo "Done: $APP"

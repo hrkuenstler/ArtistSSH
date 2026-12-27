@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension View {
-    /// Klare Trennlinie unter der Toolbar über scrollbarem Inhalt. macOS 26 zeichnet dort sonst
-    /// keine Linie (auch .hard zeigt sie nur beim Scrollen), daher eine feste Trennlinie.
+    /// Clear divider below the toolbar above scrolling content. macOS 26 draws no line there
+    /// otherwise (even .hard only shows it while scrolling), hence a fixed divider.
     @ViewBuilder
     func hardTopEdge() -> some View {
         if #available(macOS 26.0, *) {
@@ -15,8 +15,8 @@ extension View {
 }
 
 
-/// Optionaler eigener Datenordner (Start mit `--data-dir <Pfad>`), z.B. für Screenshots mit
-/// Beispieldaten. Dann werden auch Einstellungen getrennt gespeichert.
+/// Optional custom data folder (launch with `--data-dir <path>`), e.g. for screenshots with
+/// sample data. Settings are then stored separately as well.
 enum AppEnvironment {
     static let customDataDir: URL? = {
         let args = ProcessInfo.processInfo.arguments

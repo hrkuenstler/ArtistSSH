@@ -27,8 +27,9 @@ automatisch übernommen.
 - Öffnet Verbindungen in Terminal, iTerm2, Ghostty, kitty, WezTerm oder Alacritty; angeboten
   werden nur installierte Terminals. Der verwendete ssh-Client (Pfad und Version) wird angezeigt.
 - Option „Bei Anmeldung starten“
-- Auf Englisch (en-US) und Deutsch (de-DE); richtet sich nach der Systemsprache von macOS oder
-  nach der in der App gewählten Sprache (gilt nach einem Neustart)
+- In 28 europäischen Sprachen (alle EU-Amtssprachen sowie Norwegisch, Isländisch, Ukrainisch und
+  Katalanisch); richtet sich nach der Systemsprache von macOS oder der im Menü „Language“
+  gewählten Sprache (gilt nach einem Neustart)
 
 ### Designs
 
@@ -48,9 +49,11 @@ Passwörter werden bewusst nicht gespeichert, dafür SSH-Schlüssel bzw. `ssh-ag
 
 Voraussetzungen: Mac mit Apple Silicon, macOS 15 oder neuer.
 
-1. `ArtistSSH-<Version>-arm64.zip` unter
-   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) herunterladen und entpacken.
-2. `ArtistSSH.app` nach `/Applications` verschieben.
+1. `ArtistSSH-<Version>-arm64.dmg` unter
+   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) herunterladen und öffnen.
+2. Im Fenster das ArtistSSH-Symbol auf den Ordner „Programme“ ziehen.
+   (Alternativ gibt es das ZIP `ArtistSSH-<Version>-arm64.zip`: entpacken und
+   `ArtistSSH.app` nach `/Applications` verschieben.)
 3. Die App ist nicht von Apple notarisiert, daher blockiert macOS sie beim ersten Start.
    Einmal öffnen, dann unter Systemeinstellungen › Datenschutz & Sicherheit auf
    „Dennoch öffnen“ klicken. Alternativ im Terminal:
@@ -63,7 +66,8 @@ Benötigt nur die Xcode Command Line Tools (`xcode-select --install`).
 ```sh
 make install   # baut, kopiert nach /Applications und startet
 make run       # baut und startet aus build/
-make release   # baut build/ArtistSSH-<Version>-arm64.zip (+ .sha256)
+make dmg       # baut build/ArtistSSH-<Version>-arm64.dmg (Fenster mit Programme-Ordner)
+make release   # baut DMG und ZIP für ein Release (+ .sha256)
 scripts/demo.sh   # startet die installierte App mit Beispieldaten (docs/demo), auf Englisch
 make clean
 swift scripts/make-icon.swift   # App-Icon neu erzeugen (Resources/AppIcon.icns)
@@ -81,9 +85,14 @@ Das lässt sich unter Systemeinstellungen › Datenschutz & Sicherheit › Autom
 
 ## Lokalisierung
 
-Die Texte im Code sind englisch. Die deutschen Übersetzungen stehen in
-`Resources/de.lproj/Localizable.strings` (Schlüssel = englischer Text) und
-`Resources/de.lproj/InfoPlist.strings`.
+Die Texte im Code sind englisch. Die Übersetzungen stehen in
+`Resources/<sprache>.lproj/Localizable.strings` (Schlüssel = englischer Text) und
+`Resources/<sprache>.lproj/InfoPlist.strings`.
+
+Enthalten: Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Irisch, Isländisch, Italienisch, Katalanisch, Kroatisch, Lettisch, Litauisch, Maltesisch, Niederländisch, Norwegisch (Bokmål), Polnisch, Portugiesisch (Portugal), Rumänisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch, Ungarisch.
+
+Deutsch ist im Alltag geprüft, die übrigen Übersetzungen sind KI-gestützt entstanden
+und können Fehler enthalten. Korrekturen sind als Issue oder Pull Request sehr willkommen.
 
 ## Hinweis zum Code
 

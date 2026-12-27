@@ -27,8 +27,9 @@ launch.
 - Opens connections in Terminal, iTerm2, Ghostty, kitty, WezTerm or Alacritty; only
   installed terminals are offered. The ssh client in use (path and version) is shown.
 - Option "Launch at login"
-- Localized in English (en-US) and German (de-DE); follows the macOS system language or the
-  language chosen in the app (applies after a restart)
+- Available in 28 European languages (all official EU languages plus Norwegian, Icelandic,
+  Ukrainian and Catalan); follows the macOS system language or the language chosen in the
+  Language menu (applies after a restart)
 
 ### Designs
 
@@ -48,9 +49,11 @@ Passwords are deliberately not stored; use SSH keys or `ssh-agent` instead.
 
 Requirements: Mac with Apple Silicon, macOS 15 or later.
 
-1. Download `ArtistSSH-<version>-arm64.zip` from
-   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) and unzip it.
-2. Move `ArtistSSH.app` to `/Applications`.
+1. Download `ArtistSSH-<version>-arm64.dmg` from
+   [Releases](https://github.com/hrkuenstler/ArtistSSH/releases) and open it.
+2. In the window that opens, drag the ArtistSSH icon onto the Applications folder.
+   (A ZIP `ArtistSSH-<version>-arm64.zip` is available too: unzip it and move
+   `ArtistSSH.app` to `/Applications`.)
 3. The app is not notarized by Apple, so macOS blocks it on first launch. Open it once,
    then go to System Settings › Privacy & Security and click "Open Anyway".
    Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/ArtistSSH.app`
@@ -62,7 +65,8 @@ Only the Xcode Command Line Tools are required (`xcode-select --install`).
 ```sh
 make install   # builds, copies to /Applications and launches
 make run       # builds and launches from build/
-make release   # builds build/ArtistSSH-<version>-arm64.zip (+ .sha256)
+make dmg       # builds build/ArtistSSH-<version>-arm64.dmg (window with Applications folder)
+make release   # builds the DMG and ZIP for a release (+ .sha256)
 scripts/demo.sh   # launches the installed app with sample data (docs/demo), in English
 make clean
 swift scripts/make-icon.swift   # regenerate the app icon (Resources/AppIcon.icns)
@@ -80,9 +84,14 @@ You can change this under System Settings › Privacy & Security › Automation.
 
 ## Localization
 
-Source strings in the code are English. German translations live in
-`Resources/de.lproj/Localizable.strings` (key = English text) and
-`Resources/de.lproj/InfoPlist.strings`.
+Source strings in the code are English. Translations live in
+`Resources/<language>.lproj/Localizable.strings` (key = English text) and
+`Resources/<language>.lproj/InfoPlist.strings`.
+
+Included: Bulgarian, Catalan, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Icelandic, Irish, Italian, Latvian, Lithuanian, Maltese, Norwegian (Bokmål), Polish, Portuguese (Portugal), Romanian, Slovak, Slovenian, Spanish, Swedish, Ukrainian.
+
+German has been checked in daily use; the other translations were created with AI
+assistance and may contain mistakes. Corrections are very welcome as an issue or pull request.
 
 ## Note on the code
 

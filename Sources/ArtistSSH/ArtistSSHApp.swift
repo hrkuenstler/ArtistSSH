@@ -12,7 +12,7 @@ struct ArtistSSHApp: App {
         }
         .defaultSize(width: 820, height: 620)
         .commands {
-            // Eigenes Menü "Language" in der Menüleiste
+            // Own "Language" menu in the menu bar
             CommandMenu("Language") { LanguageMenuItems() }
         }
 

@@ -22,21 +22,21 @@ enum TerminalApp: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Installierte App, gefunden über die Bundle-ID; nil = nicht installiert.
+    /// Installed app, found via its bundle ID; nil = not installed.
     var appURL: URL? {
         bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
     }
 
     var isInstalled: Bool { appURL != nil }
 
-    /// Nur die installierten Terminals (Terminal.app ist immer dabei).
+    /// Only the installed terminals (Terminal.app is always included).
     static var installed: [TerminalApp] {
         allCases.filter { $0 == .terminal || $0.isInstalled }
     }
 
     static let defaultsKey = "terminalApp"
 
-    /// Gewähltes Terminal; ist es nicht (mehr) installiert, wird Terminal.app verwendet.
+    /// Selected terminal; falls back to Terminal.app if it is not (or no longer) installed.
     static var current: TerminalApp {
         if let saved = TerminalApp(rawValue: AppEnvironment.defaults.string(forKey: defaultsKey) ?? ""),
            saved == .terminal || saved.isInstalled {
@@ -46,7 +46,7 @@ enum TerminalApp: String, CaseIterable, Identifiable {
     }
 }
 
-/// Startet ssh in Terminal.app/iTerm2 (AppleScript) oder in Ghostty, kitty, WezTerm, Alacritty (Kommandozeile).
+/// Starts ssh in Terminal.app/iTerm2 (AppleScript) or in Ghostty, kitty, WezTerm, Alacritty (command line).
 @MainActor
 enum Launcher {
     static func connect(_ bookmark: Bookmark, design: TerminalDesign) {
@@ -58,8 +58,8 @@ enum Launcher {
             keepOpen: !bookmark.closeOnExit)
     }
 
-    /// keepOpen: nur für Terminals ohne AppleScript – startet nach dem Befehl eine Login-Shell,
-    /// damit das Fenster offen bleibt.
+    /// keepOpen: only for terminals without AppleScript – starts a login shell after the command
+    /// so the window stays open.
     static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance(), keepOpen: Bool = false) {
         let app = TerminalApp.current
         if app != .terminal && app != .iterm {
@@ -89,7 +89,7 @@ enum Launcher {
                 settings.append("set custom title of t to \"\(escape(a.title))\"")
                 settings.append("set title displays custom title of t to true")
             }
-            // Jede Einstellung einzeln in try, damit ein Fehler die übrigen nicht verhindert.
+            // Each setting in its own try so one failure does not block the others.
             let block = settings.map { "    try\n        \($0)\n    end try" }.joined(separator: "\n")
             source = """
             tell application "Terminal"
@@ -142,7 +142,7 @@ enum Launcher {
         }
     }
 
-    /// Startet Terminals ohne AppleScript über `open -na <App> --args …`.
+    /// Starts terminals without AppleScript via `open -na <App> --args …`.
     private static func launchDirect(_ app: TerminalApp, command: String, appearance a: TerminalAppearance, keepOpen: Bool) {
         guard let url = app.appURL else { return }
         let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
@@ -212,7 +212,7 @@ enum Launcher {
         }
     }
 
-    /// 0xRRGGBB → AppleScript-Farbe {r, g, b} mit 16 Bit je Kanal.
+    /// 0xRRGGBB → AppleScript color {r, g, b} with 16 bits per channel.
     private static func rgb(_ hex: UInt32) -> String {
         let r = (hex >> 16) & 0xff, g = (hex >> 8) & 0xff, b = hex & 0xff
         return "{\(r * 257), \(g * 257), \(b * 257)}"

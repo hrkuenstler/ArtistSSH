@@ -1,8 +1,8 @@
 #!/bin/bash
-# Startet ArtistSSH mit den Beispieldaten aus docs/demo in einem temporären Datenordner,
-# z.B. für Screenshots. Die eigenen Daten und Einstellungen bleiben unberührt.
-#   scripts/demo.sh            englische Oberfläche
-#   scripts/demo.sh de         deutsche Oberfläche
+# Launches ArtistSSH with the sample data from docs/demo in a temporary data folder,
+# e.g. for screenshots. Your own data and settings stay untouched.
+#   scripts/demo.sh            English UI
+#   scripts/demo.sh de         German UI
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,4 +14,4 @@ cp docs/demo/*.json "$DIR/"
 osascript -e 'quit app "ArtistSSH"' 2>/dev/null || true
 sleep 1
 open -n -a "$APP" --args --data-dir "$DIR" -AppleLanguages "($LANG_CODE)"
-echo "Demo läuft mit Daten aus $DIR. Beenden mit ⌘Q, danach ArtistSSH normal starten."
+echo "Demo running with data from $DIR. Quit with ⌘Q, then launch ArtistSSH normally."

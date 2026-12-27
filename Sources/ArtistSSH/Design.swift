@@ -1,13 +1,13 @@
 import Foundation
 
-/// Aussehen eines Terminalfensters. Mitgelieferte Designs (id "builtin.…") sind schreibgeschützt,
-/// eigene Designs werden in designs.json gespeichert.
+/// Look of a terminal window. Built-in designs (id "builtin.…") are read-only,
+/// custom designs are stored in designs.json.
 struct TerminalDesign: Identifiable, Codable, Hashable {
     var id = UUID().uuidString
     var name = String(localized: "New Design")
-    /// true: Terminal-Profil unverändert lassen (nur Basisprofil wird ggf. gesetzt).
+    /// true: leave the terminal profile unchanged (only the base profile is applied, if set).
     var keepProfile = false
-    /// Terminal-/iTerm-Profil, das vor den eigenen Einstellungen angewendet wird (optional).
+    /// Terminal/iTerm profile applied before the design's own settings (optional).
     var baseProfile = ""
     var background = "#000000"
     var text = "#F2F2F2"
@@ -39,7 +39,7 @@ struct TerminalDesign: Identifiable, Codable, Hashable {
         return [standard, profile]
     }()
 
-    /// Farbvorlagen für neue eigene Designs.
+    /// Color templates for new custom designs.
     static let templates: [TerminalDesign] = [
         template(String(localized: "Green on Black"), "#000000", "#28FE14", "#28FE14", "#38FE27"),
         template(String(localized: "Ocean"), "#224FBC", "#FFFFFF", "#FFFFFF", "#7F7F7F"),
@@ -72,7 +72,7 @@ struct TerminalDesign: Identifiable, Codable, Hashable {
     }
 }
 
-/// Was der Launcher auf ein neues Terminalfenster anwendet; leere Werte bzw. 0 = nicht ändern.
+/// What the launcher applies to a new terminal window; empty values or 0 = leave unchanged.
 struct TerminalAppearance {
     var profile = ""
     var colors: (background: UInt32, text: UInt32, bold: UInt32, cursor: UInt32)? = nil

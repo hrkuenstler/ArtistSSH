@@ -45,7 +45,7 @@ struct ManagerView: View {
                                        description: Text("Select a connection on the left or create a new one with +."))
             }
         }
-        // Beim Wechsel der Auswahl doppelten Namen der vorherigen Verbindung nummerieren
+        // When the selection changes, number a duplicate name of the previous connection
         .onChange(of: ui.selection) { old, _ in
             if let old { store.ensureUniqueName(old) }
         }
@@ -54,7 +54,7 @@ struct ManagerView: View {
         }
         .toolbar(removing: .title)
         .toolbar {
-            // Titel selbst gezeichnet, damit "Verbinden" rechts neben "ArtistSSH" steht
+            // Title drawn manually so "Connect" sits right next to "ArtistSSH"
             if #available(macOS 26.0, *) {
                 ToolbarItem(placement: .navigation) { toolbarTitle }
                     .sharedBackgroundVisibility(.hidden)
@@ -62,7 +62,7 @@ struct ManagerView: View {
                 ToolbarItem(placement: .navigation) { toolbarTitle }
             }
             ToolbarItem(placement: .navigation) { connectButton }
-            // Flexibler Abstand: übrige Knöpfe rechts
+            // Flexible space: remaining buttons on the right
             if #available(macOS 26.0, *) {
                 ToolbarSpacer(.flexible)
             } else {
@@ -184,7 +184,7 @@ struct ManagerView: View {
         store.bookmarks.first(where: { $0.id == ui.selection })?.group
     }
 
-    /// Fragt vor dem Löschen nach (siehe confirmationDialog).
+    /// Asks before deleting (see confirmationDialog).
     private func delete(_ id: UUID) {
         ui.pendingDelete = id
     }
@@ -219,12 +219,12 @@ struct SettingsFooter: View {
                     ForEach(TerminalApp.installed) { Text(verbatim: $0.displayName).tag($0.rawValue) }
                 }
                 .labelsHidden()
-                // Eigenbreite der kleinen Auswahlliste ist unter macOS 26 zu knapp → selbst setzen
+                // The small picker's intrinsic width is too narrow on macOS 26 → set it explicitly
                 .frame(width: Self.popupWidth(for: TerminalApp(rawValue: terminal)?.displayName ?? "Terminal"))
             }
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
-                // Gespeichertes Terminal nicht mehr installiert → Terminal.app
+                // Saved terminal no longer installed → Terminal.app
                 terminal = TerminalApp.current.rawValue
             }
             if let path = sshInfo.path {
@@ -268,14 +268,14 @@ struct SettingsFooter: View {
         ceil((s as NSString).size(withAttributes: [.font: smallFont]).width)
     }
 
-    /// Breite der Auswahlliste: Text des gewählten Eintrags plus Ränder und Pfeile.
+    /// Picker width: text of the selected item plus margins and arrows.
     static func popupWidth(for title: String) -> CGFloat {
         let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
         return ceil((title as NSString).size(withAttributes: [.font: font]).width) + 30
     }
 
-    /// Breite, die der Footer ohne Zeilenumbruch braucht – aus den Texten der aktiven Sprache
-    /// berechnet (Checkbox bzw. Auswahlmenü plus Ränder).
+    /// Width the footer needs without wrapping – computed from the texts of the active language
+    /// (checkbox or picker plus margins).
     static let minimumWidth: CGFloat = {
         func width(_ s: String) -> CGFloat { textWidth(s) }
         let toggle = width(String(localized: "Launch at login")) + 22
@@ -344,7 +344,7 @@ struct BookmarkEditor: View {
             }
             Section("Terminal Window") {
                 Picker("Design", selection: $bookmark.designID) {
-                    // Menüeinträge können nur Text und Bild darstellen → Farbvorschau als Bild
+                    // Menu items can only show text and images → color swatch as an image
                     Label {
                         Text("Default (\(store.defaultDesign.name))")
                     } icon: {
@@ -397,8 +397,8 @@ struct BookmarkEditor: View {
         .hardTopEdge()
     }
 
-    /// Verschiebt die Verbindung in eine neue Gruppe; ein vorhandener Name (ohne Beachtung der
-    /// Groß-/Kleinschreibung) wird wiederverwendet.
+    /// Moves the connection to a new group; an existing name (ignoring case)
+    /// is reused.
     private func createGroup() {
         let name = groupPrompt.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
@@ -420,7 +420,7 @@ struct BookmarkEditor: View {
 
 @MainActor
 final class ManagerUIState: ObservableObject {
-    /// Gruppe, die gerade umbenannt bzw. gelöscht werden soll
+    /// Group that is about to be renamed or deleted
     @Published var renamingGroup: String?
     @Published var groupNameInput = ""
     @Published var deletingGroup: String?
@@ -429,7 +429,7 @@ final class ManagerUIState: ObservableObject {
     @Published var importMessage: String?
 }
 
-/// Ermittelt über die Login-Shell, welcher ssh-Client verwendet wird (Pfad und Version).
+/// Determines via the login shell which ssh client is used (path and version).
 @MainActor
 final class SSHClientInfo: ObservableObject {
     @Published var path: String?
@@ -495,7 +495,7 @@ struct ThemeSwatch: View {
                 blue: CGFloat(hex & 0xff) / 255, alpha: 1)
     }
 
-    /// Farbvorschau als Bild, z.B. für Menüeinträge (die keine eigenen Views darstellen).
+    /// Color swatch as an image, e.g. for menu items (which cannot show custom views).
     static func image(background: UInt32, text: UInt32) -> NSImage {
         let image = NSImage(size: NSSize(width: 22, height: 14), flipped: false) { rect in
             let path = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 3, yRadius: 3)
@@ -525,7 +525,7 @@ final class GroupPromptState: ObservableObject {
     @Published var name = ""
 }
 
-/// Menüeinträge "Gruppe umbenennen …" / "Gruppe löschen …" für Seitenleiste und Editor.
+/// Menu items "Rename Group…" / "Delete Group…" for the sidebar and the editor.
 struct GroupActionButtons: View {
     let group: String
     @EnvironmentObject private var ui: ManagerUIState

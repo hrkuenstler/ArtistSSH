@@ -1,8 +1,8 @@
 import Foundation
 
-/// Liest Bookmarks aus der Bookmark-Datei der Vorgänger-App (Plist-Format).
-/// Das Format ist ein Plist-Array von Arrays; relevante Indizes:
-/// 0 Name, 1 Host, 2 User, 15 Port, 28 Gruppe, 30 Port-Forwards.
+/// Reads bookmarks from the bookmark file of the predecessor app (plist format).
+/// The format is a plist array of arrays; relevant indexes:
+/// 0 name, 1 host, 2 user, 15 port, 28 group, 30 port forwards.
 enum LegacyImporter {
     static var defaultURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -31,7 +31,7 @@ enum LegacyImporter {
             b.user = str(2)
             b.port = Int(str(15)) ?? 22
             b.group = str(28).isEmpty ? "Main" : str(28)
-            // Farbschema 0 = Terminal-Profil, sonst das Standard-Design (ArtistSSH Standard)
+            // Color scheme 0 = terminal profile, otherwise the default design (ArtistSSH Default)
             b.designID = (Int(str(14)) ?? 0) == 0 ? TerminalDesign.profileID : ""
             if row.count > 30, let fwds = row[30] as? [[String]] {
                 b.forwards = fwds.compactMap { f -> String? in
@@ -44,7 +44,7 @@ enum LegacyImporter {
     }
 }
 
-/// Liefert die Host-Aliase aus ~/.ssh/config (ohne Wildcards).
+/// Returns the host aliases from ~/.ssh/config (without wildcards).
 enum SSHConfig {
     static var url: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
@@ -52,13 +52,13 @@ enum SSHConfig {
 
     static var isAvailable: Bool { FileManager.default.fileExists(atPath: url.path) }
 
-    /// Legt pro Host-Eintrag (ohne Wildcards) eine Verbindung an. HostName, User, Port,
-    /// IdentityFile und Forwards werden übernommen, alle anderen Optionen als "-o Key=Value".
-    /// Globale Optionen vor dem ersten Host sowie Match-Blöcke werden ignoriert.
+    /// Creates one connection per host entry (without wildcards). HostName, User, Port,
+    /// IdentityFile and forwards are taken over, all other options as "-o Key=Value".
+    /// Global options before the first host and Match blocks are ignored.
     static func bookmarks() -> [Bookmark] {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         var result: [Bookmark] = []
-        var current: [Bookmark] = []   // ein Host-Block kann mehrere Aliase haben
+        var current: [Bookmark] = []   // a Host block can have several aliases
         var options: [(String, String)] = []
         var inMatch = false
 

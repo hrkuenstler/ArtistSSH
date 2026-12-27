@@ -1,6 +1,6 @@
 import Foundation
 
-/// Eine gespeicherte SSH-Verbindung.
+/// A saved SSH connection.
 struct Bookmark: Identifiable, Codable, Hashable {
     var id = UUID()
     var name = String(localized: "New Connection")
@@ -8,19 +8,19 @@ struct Bookmark: Identifiable, Codable, Hashable {
     var user = ""
     var port = 22
     var group = "Main"
-    /// Pfad zum privaten Schlüssel (-i), optional.
+    /// Path to the private key (-i), optional.
     var identityFile = ""
-    /// Ein Forward pro Zeile, z.B. "L 8080:localhost:80", "R 9000:localhost:9000", "D 1080".
+    /// One forward per line, e.g. "L 8080:localhost:80", "R 9000:localhost:9000", "D 1080".
     var forwards = ""
-    /// Zusätzliche ssh-Optionen, unverändert übernommen, z.B. "-A -o ServerAliveInterval=30".
+    /// Additional ssh options, passed through unchanged, e.g. "-A -o ServerAliveInterval=30".
     var extraOptions = ""
-    /// Befehl, der nach dem Login ausgeführt wird (optional, erzwingt -t).
+    /// Command run after login (optional, forces -t).
     var remoteCommand = ""
-    /// Zugeordnetes Design; leer = globales Standard-Design.
+    /// Assigned design; empty = global default design.
     var designID = ""
-    /// Hängt "; exit" an, damit das Fenster nach dem Logout schließt.
+    /// Appends "; exit" so the window closes after logout.
     var closeOnExit = true
-    /// Verbindungsname als Fenstertitel.
+    /// Connection name as window title.
     var titleFromName = true
 
     init() {}
@@ -45,7 +45,7 @@ struct Bookmark: Identifiable, Codable, Hashable {
         if let design = try c.decodeIfPresent(String.self, forKey: .designID) {
             designID = design
         } else {
-            // Vorversion speicherte ein Farbschema pro Verbindung.
+            // An earlier version stored a color scheme per connection.
             let legacy = try decoder.container(keyedBy: LegacyKeys.self)
             let theme = (try? legacy.decodeIfPresent(String.self, forKey: .theme)) ?? nil
             designID = theme == "standard" ? TerminalDesign.profileID : ""
@@ -58,7 +58,7 @@ struct Bookmark: Identifiable, Codable, Hashable {
         return u.isEmpty ? h : "\(u)@\(h)"
     }
 
-    /// Die komplette Shell-Kommandozeile, die im Terminal ausgeführt wird.
+    /// The complete shell command line run in the terminal.
     var commandLine: String {
         var parts = ["ssh"]
         if port != 22 { parts += ["-p", String(port)] }
@@ -85,7 +85,7 @@ struct Bookmark: Identifiable, Codable, Hashable {
     }
 }
 
-/// Quotet ein Argument für die Shell, wenn nötig.
+/// Quotes an argument for the shell if needed.
 func shellQuote(_ s: String) -> String {
     let safe = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@%+=:,./_-")
     if !s.isEmpty, s.unicodeScalars.allSatisfy({ safe.contains($0) }) { return s }

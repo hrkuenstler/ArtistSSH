@@ -2,8 +2,8 @@ import SwiftUI
 import AppKit
 
 extension View {
-    /// Verhindert, dass die Seitenleiste eines NavigationSplitView zugeklappt werden kann
-    /// (Ziehen der Trennlinie, Fenstergröße). Als Hintergrund in die Seitenleiste setzen.
+    /// Prevents the sidebar of a NavigationSplitView from being collapsed
+    /// (dragging the divider, window size). Apply as a background of the sidebar.
     func sidebarCannotCollapse(minimumWidth: CGFloat) -> some View {
         background(SidebarLock(minimumWidth: minimumWidth))
     }
@@ -45,7 +45,7 @@ private struct SidebarLock: NSViewRepresentable {
                         item.canCollapseFromWindowResize = false
                         if item.minimumThickness < minimumWidth { item.minimumThickness = minimumWidth }
                     }
-                    // Eine bereits schmalere Leiste (z.B. aus gespeicherter Fenstergröße) verbreitern
+                    // Widen a sidebar that is already narrower (e.g. from a restored window size)
                     if let sidebar = controller.splitViewItems.first,
                        sidebar.viewController.view.frame.width < minimumWidth {
                         split.setPosition(minimumWidth, ofDividerAt: 0)

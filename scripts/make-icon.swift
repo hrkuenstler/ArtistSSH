@@ -1,4 +1,4 @@
-// Erzeugt Resources/AppIcon.icns.  Aufruf: swift scripts/make-icon.swift
+// Generates Resources/AppIcon.icns.  Usage: swift scripts/make-icon.swift
 import AppKit
 
 func color(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
@@ -13,27 +13,27 @@ func drawIcon(size px: Int) -> Data {
                         space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.scaleBy(x: s, y: s)
 
-    // macOS-Raster: 824×824 Fläche mit 100 px Rand
+    // macOS grid: 824×824 tile with a 100 px margin
     let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
     let tilePath = CGPath(roundedRect: tile, cornerWidth: 185, cornerHeight: 185, transform: nil)
 
-    // Schatten
+    // Shadow
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: color(0x000000, 0.35))
     ctx.addPath(tilePath); ctx.setFillColor(color(0x10202E)); ctx.fillPath()
     ctx.restoreGState()
 
-    // Hintergrundverlauf
+    // Background gradient
     ctx.saveGState()
     ctx.addPath(tilePath); ctx.clip()
     let bg = CGGradient(colorsSpace: cs, colors: [color(0x2B5876), color(0x10202E)] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(bg, start: CGPoint(x: 200, y: 924), end: CGPoint(x: 824, y: 100), options: [])
-    // dezenter Glanz oben
+    // subtle highlight at the top
     let gloss = CGGradient(colorsSpace: cs, colors: [color(0xFFFFFF, 0.10), color(0xFFFFFF, 0)] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(gloss, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 560), options: [])
     ctx.restoreGState()
 
-    // Terminalfenster
+    // Terminal window
     let win = CGRect(x: 210, y: 250, width: 604, height: 500)
     let winPath = CGPath(roundedRect: win, cornerWidth: 56, cornerHeight: 56, transform: nil)
     ctx.saveGState()
@@ -42,7 +42,7 @@ func drawIcon(size px: Int) -> Data {
     ctx.restoreGState()
     ctx.addPath(winPath); ctx.setStrokeColor(color(0xFFFFFF, 0.12)); ctx.setLineWidth(4); ctx.strokePath()
 
-    // Titelleiste mit drei Punkten
+    // Title bar with three dots
     ctx.saveGState()
     ctx.addPath(winPath); ctx.clip()
     ctx.setFillColor(color(0x1F2D3A)); ctx.fill(CGRect(x: win.minX, y: win.maxY - 80, width: win.width, height: 80))

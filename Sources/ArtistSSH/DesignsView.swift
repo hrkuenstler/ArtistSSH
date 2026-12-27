@@ -7,7 +7,7 @@ final class DesignsUIState: ObservableObject {
     @Published var selection: String? = TerminalDesign.standardID
 }
 
-/// Fenster zum Verwalten der Terminal-Designs.
+/// Window for managing terminal designs.
 struct DesignsView: View {
     @EnvironmentObject private var store: BookmarkStore
     @StateObject private var ui = DesignsUIState()
@@ -136,7 +136,7 @@ struct DesignsView: View {
         }
     }
 
-    /// Fragt vor dem Löschen nach (siehe confirmationDialog).
+    /// Asks before deleting (see confirmationDialog).
     private func deleteSelected() {
         guard let id = ui.selection, !selectedDesign.isBuiltIn else { return }
         ui.pendingDelete = id
@@ -261,7 +261,7 @@ struct DesignEditor: View {
     }()
 }
 
-/// Nachgebildetes Terminalfenster mit den Farben und der Schrift des Designs.
+/// Mock terminal window with the design's colors and font.
 struct DesignPreview: View {
     let design: TerminalDesign
 

@@ -1,4 +1,4 @@
-/* ArtistSSH – Deutsch (de-DE). Schlüssel = englischer Originaltext. */
+/* ArtistSSH – German (de). Keys are the English source strings. */
 
 "%lld connection(s) imported." = "%lld Verbindung(en) importiert.";
 "Additional ssh options" = "Weitere ssh-Optionen";

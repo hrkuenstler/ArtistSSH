@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// Hält alle Bookmarks und speichert sie als JSON in
+/// Holds all bookmarks and stores them as JSON in
 /// ~/Library/Application Support/ArtistSSH/bookmarks.json
 @MainActor
 final class BookmarkStore: ObservableObject {
@@ -9,12 +9,12 @@ final class BookmarkStore: ObservableObject {
         didSet { save() }
     }
 
-    /// Eigene Designs (die mitgelieferten stehen in TerminalDesign.builtIns).
+    /// Custom designs (the built-in ones are in TerminalDesign.builtIns).
     @Published var designs: [TerminalDesign] = [] {
         didSet { saveDesigns() }
     }
 
-    /// Globales Standard-Design für Verbindungen ohne eigene Zuordnung.
+    /// Global default design for connections without their own assignment.
     @Published var defaultDesignID: String {
         didSet { AppEnvironment.defaults.set(defaultDesignID, forKey: "defaultDesign") }
     }
@@ -30,7 +30,7 @@ final class BookmarkStore: ObservableObject {
         } else {
             Self.migrateDefaults()
             dir = support.appendingPathComponent("ArtistSSH", isDirectory: true)
-            // Daten der Vorversion ("SSHManager") übernehmen
+            // Take over the data of the earlier version ("SSHManager")
             let oldDir = support.appendingPathComponent("SSHManager", isDirectory: true)
             if !FileManager.default.fileExists(atPath: dir.path), FileManager.default.fileExists(atPath: oldDir.path) {
                 try? FileManager.default.moveItem(at: oldDir, to: dir)
@@ -50,10 +50,10 @@ final class BookmarkStore: ObservableObject {
            let list = try? JSONDecoder().decode([Bookmark].self, from: data) {
             bookmarks = list
         } else if !AppEnvironment.isCustomDataDir, LegacyImporter.isAvailable {
-            // Erster Start: vorhandene Bookmarks der Vorgänger-App automatisch übernehmen.
+            // First launch: automatically take over existing bookmarks of the predecessor app.
             bookmarks = (try? LegacyImporter.load()) ?? []
         }
-        // Doppelte Namen aus älteren Daten bereinigen
+        // Clean up duplicate names from older data
         let fixedBookmarks = Self.uniquified(bookmarks.map(\.name))
         if fixedBookmarks != bookmarks.map(\.name) {
             for i in bookmarks.indices { bookmarks[i].name = fixedBookmarks[i] }
@@ -64,13 +64,13 @@ final class BookmarkStore: ObservableObject {
         }
     }
 
-    // MARK: Eindeutige Namen
+    // MARK: Unique names
 
     private static func normalized(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    /// Name ohne angehängte Nummer: "pi #2" → "pi".
+    /// Name without the appended number: "pi #2" → "pi".
     private static func baseName(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if let range = trimmed.range(of: #"\s#\d+$"#, options: .regularExpression) {
@@ -79,13 +79,13 @@ final class BookmarkStore: ObservableObject {
         return trimmed
     }
 
-    /// Gibt `desired` zurück, wenn der Name frei ist, sonst "Basis #1", "Basis #2", …
+    /// Returns `desired` if the name is free, otherwise "base #1", "base #2", …
     static func uniqueName(_ desired: String, among names: [String]) -> String {
         let taken = Set(names.map(normalized))
         let wanted = desired.trimmingCharacters(in: .whitespacesAndNewlines)
         if !wanted.isEmpty, !taken.contains(normalized(wanted)) { return wanted }
         let base = baseName(wanted.isEmpty ? String(localized: "New Connection") : wanted)
-        // Nach der höchsten vorhandenen Nummer weiterzählen ("pi #2" → "pi #3")
+        // Continue after the highest existing number ("pi #2" → "pi #3")
         let prefix = normalized(base) + " #"
         let highest = taken.compactMap { name -> Int? in
             name.hasPrefix(prefix) ? Int(name.dropFirst(prefix.count)) : nil
@@ -93,7 +93,7 @@ final class BookmarkStore: ObservableObject {
         return "\(base) #\(highest + 1)"
     }
 
-    /// Macht eine Namensliste eindeutig; der jeweils erste Name behält seinen Namen.
+    /// Makes a list of names unique; the first occurrence keeps its name.
     private static func uniquified(_ names: [String], reserved: [String] = []) -> [String] {
         var used = reserved
         return names.map { name in
@@ -107,7 +107,7 @@ final class BookmarkStore: ObservableObject {
         bookmarks.contains { $0.id != id && Self.normalized($0.name) == Self.normalized(name) }
     }
 
-    /// Hängt eine Nummer an, falls der Name der Verbindung schon vergeben (oder leer) ist.
+    /// Appends a number if the connection's name is already taken (or empty).
     func ensureUniqueName(_ id: UUID) {
         guard let i = bookmarks.firstIndex(where: { $0.id == id }) else { return }
         let others = bookmarks.filter { $0.id != id }.map(\.name)
@@ -126,7 +126,7 @@ final class BookmarkStore: ObservableObject {
         if unique != designs[i].name { designs[i].name = unique }
     }
 
-    /// Übernimmt Einstellungen aus der früheren Bundle-ID "local.artistssh".
+    /// Takes over settings from the former bundle ID "local.artistssh".
     private static func migrateDefaults() {
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: "migratedFromLocalID"),
@@ -157,7 +157,7 @@ final class BookmarkStore: ObservableObject {
 
     var defaultDesign: TerminalDesign { design(withID: defaultDesignID) }
 
-    /// Design zu einer ID; unbekannte IDs fallen auf das Standard-Design bzw. ArtistSSH Standard zurück.
+    /// Design for an ID; unknown IDs fall back to the default design or ArtistSSH Default.
     func design(withID id: String) -> TerminalDesign {
         if let d = allDesigns.first(where: { $0.id == id }) { return d }
         if id != defaultDesignID, let d = allDesigns.first(where: { $0.id == defaultDesignID }) { return d }
@@ -188,7 +188,7 @@ final class BookmarkStore: ObservableObject {
         )
     }
 
-    /// Legt ein eigenes Design als Kopie von `source` an und gibt seine ID zurück.
+    /// Creates a custom design as a copy of `source` and returns its ID.
     @discardableResult
     func addDesign(copying source: TerminalDesign, name: String? = nil) -> String {
         var d = source
@@ -199,7 +199,7 @@ final class BookmarkStore: ObservableObject {
         return d.id
     }
 
-    /// Löscht ein eigenes Design; Verbindungen damit nutzen danach das Standard-Design.
+    /// Deletes a custom design; connections using it switch to the default design.
     func deleteDesign(_ id: String) {
         guard designs.contains(where: { $0.id == id }) else { return }
         designs.removeAll { $0.id == id }
@@ -213,7 +213,7 @@ final class BookmarkStore: ObservableObject {
         bookmarks.filter { $0.designID == id || ($0.designID.isEmpty && id == defaultDesignID) }.count
     }
 
-    // MARK: Gruppen
+    // MARK: Groups
 
     var groups: [String] {
         Array(Set(bookmarks.map(\.group))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -256,8 +256,8 @@ final class BookmarkStore: ObservableObject {
 
     static let defaultGroup = "Main"
 
-    /// Benennt eine Gruppe um; entspricht der neue Name (ohne Groß-/Kleinschreibung) einer
-    /// anderen vorhandenen Gruppe, werden beide zusammengelegt.
+    /// Renames a group; if the new name matches another existing group (ignoring case),
+    /// both are merged.
     func renameGroup(_ old: String, to newName: String) {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name != old else { return }
@@ -267,7 +267,7 @@ final class BookmarkStore: ObservableObject {
         }
     }
 
-    /// Löscht eine Gruppe; ihre Verbindungen wandern nach "Main".
+    /// Deletes a group; its connections move to "Main".
     func deleteGroup(_ group: String) {
         guard group != Self.defaultGroup else { return }
         for i in bookmarks.indices where bookmarks[i].group == group {
@@ -279,12 +279,12 @@ final class BookmarkStore: ObservableObject {
         bookmarks.removeAll { $0.id == id }
     }
 
-    /// Importiert Bookmarks der Vorgänger-App, Duplikate (gleicher Name, Host, User) werden übersprungen.
+    /// Imports bookmarks of the predecessor app; duplicates (same name, host, user) are skipped.
     func importLegacy() throws -> Int {
         addImported(try LegacyImporter.load())
     }
 
-    /// Importiert die Host-Einträge aus ~/.ssh/config, Duplikate werden übersprungen.
+    /// Imports the host entries from ~/.ssh/config; duplicates are skipped.
     func importSSHConfig() -> Int {
         addImported(SSHConfig.bookmarks())
     }
