@@ -228,6 +228,7 @@ struct DesignEditor: View {
             .disabled(readOnly)
         }
         .formStyle(.grouped)
+        .hardTopEdge()
     }
 
     private func colorBinding(_ key: WritableKeyPath<TerminalDesign, String>) -> Binding<Color> {

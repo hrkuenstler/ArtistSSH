@@ -48,8 +48,7 @@ struct ManagerView: View {
                     Label("Connect", systemImage: "play.fill")
                         .labelStyle(.titleAndIcon)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.blue)
+                .prominentBlueButton()
                 .disabled(ui.selection == nil)
                 .keyboardShortcut(.return, modifiers: .command)
                 .help("Connect (⌘↩)")
@@ -292,6 +291,7 @@ struct BookmarkEditor: View {
             }
         }
         .formStyle(.grouped)
+        .hardTopEdge()
     }
 
     private func chooseKey() {
