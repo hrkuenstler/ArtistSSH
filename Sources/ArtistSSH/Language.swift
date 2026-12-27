@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Sprache der App. Gespeichert wird sie wie in Systemeinstellungen › Sprache & Region › Apps
 /// (AppleLanguages in der Domain der App); wirksam nach einem Neustart.
@@ -42,8 +43,50 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Gemeinsamer Zustand für die Sprachauswahl im Menü "ArtistSSH" und in der Seitenleiste.
 @MainActor
 final class LanguageState: ObservableObject {
-    @Published var selection = AppLanguage.current
-    @Published var askRestart = false
+    static let shared = LanguageState()
+
+    @Published private(set) var selection = AppLanguage.current
+
+    /// Speichert die Sprache und bietet einen Neustart an.
+    func select(_ language: AppLanguage) {
+        guard language != selection else { return }
+        selection = language
+        language.apply()
+
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Change Language")
+        alert.informativeText = String(localized: "The new language is used after ArtistSSH restarts.")
+        alert.addButton(withTitle: String(localized: "Restart Now"))
+        alert.addButton(withTitle: String(localized: "Later"))
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn {
+            AppLanguage.relaunch()
+        }
+    }
+}
+
+/// Untermenü "Sprache" für das Menü "ArtistSSH".
+struct LanguageMenu: View {
+    @ObservedObject private var language = LanguageState.shared
+
+    var body: some View {
+        Menu("Language") {
+            ForEach(AppLanguage.allCases) { lang in
+                Button {
+                    language.select(lang)
+                } label: {
+                    if lang == language.selection {
+                        Label(lang.displayName, systemImage: "checkmark")
+                    } else {
+                        Text(verbatim: lang.displayName)
+                    }
+                }
+            }
+        }
+        // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
+        .disabled(AppEnvironment.isCustomDataDir)
+    }
 }

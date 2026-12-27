@@ -11,6 +11,10 @@ struct ArtistSSHApp: App {
                 .frame(minWidth: 680, minHeight: 420)
         }
         .defaultSize(width: 820, height: 620)
+        .commands {
+            // Menü "ArtistSSH" › Sprache
+            CommandGroup(after: .appSettings) { LanguageMenu() }
+        }
 
         Window("Designs", id: "designs") {
             DesignsView()

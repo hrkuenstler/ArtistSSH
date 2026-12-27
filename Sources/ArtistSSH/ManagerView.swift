@@ -208,7 +208,7 @@ struct SettingsFooter: View {
     @AppStorage(TerminalApp.defaultsKey, store: AppEnvironment.defaults) private var terminal = TerminalApp.terminal.rawValue
     @StateObject private var login = LoginItemState()
     @StateObject private var sshInfo = SSHClientInfo()
-    @StateObject private var language = LanguageState()
+    @ObservedObject private var language = LanguageState.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -249,24 +249,15 @@ struct SettingsFooter: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Language")
                     .foregroundStyle(.secondary)
-                Picker("Language", selection: $language.selection) {
+                Picker("Language", selection: Binding(get: { language.selection },
+                                                      set: { language.select($0) })) {
                     ForEach(AppLanguage.allCases) { Text(verbatim: $0.displayName).tag($0) }
                 }
                 .labelsHidden()
                 .frame(width: Self.popupWidth(for: language.selection.displayName))
-                .onChange(of: language.selection) { _, newValue in
-                    newValue.apply()
-                    language.askRestart = true
-                }
             }
             // Im Modus mit eigenem Datenordner kommt die Sprache aus den Startargumenten
             .disabled(AppEnvironment.isCustomDataDir)
-            .alert("Change Language", isPresented: $language.askRestart) {
-                Button("Restart Now") { AppLanguage.relaunch() }
-                Button("Later", role: .cancel) {}
-            } message: {
-                Text("The new language is used after ArtistSSH restarts.")
-            }
             Toggle("Launch at login", isOn: $login.enabled)
                 .fixedSize()
                 .onChange(of: login.enabled) { _, on in
