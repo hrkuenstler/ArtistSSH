@@ -52,13 +52,15 @@ struct ManagerView: View {
         .onDisappear {
             if let id = ui.selection { store.ensureUniqueName(id) }
         }
+        .toolbar(removing: .title)
         .toolbar {
             // macOS 26 legt um jeden Toolbar-Eintrag Glas und ignoriert Tönungen → eigener Stil
+            // Titel selbst gezeichnet, damit "Verbinden" rechts neben "ArtistSSH" steht
             if #available(macOS 26.0, *) {
-                ToolbarItem(placement: .navigation) { connectButton }
+                ToolbarItem(placement: .navigation) { titleAndConnect }
                     .sharedBackgroundVisibility(.hidden)
             } else {
-                ToolbarItem(placement: .navigation) { connectButton }
+                ToolbarItem(placement: .navigation) { titleAndConnect }
             }
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
@@ -137,6 +139,16 @@ struct ManagerView: View {
             Button("Cancel", role: .cancel) { ui.deletingGroup = nil }
         } message: {
             Text("Its \(store.bookmarks(in: ui.deletingGroup ?? "").count) connection(s) will be moved to “\(BookmarkStore.defaultGroup)”.")
+        }
+    }
+
+    private var titleAndConnect: some View {
+        HStack(spacing: 14) {
+            Text(verbatim: "ArtistSSH")
+                .font(.title3)
+                .fontWeight(.semibold)
+                .fixedSize()
+            connectButton
         }
     }
 
