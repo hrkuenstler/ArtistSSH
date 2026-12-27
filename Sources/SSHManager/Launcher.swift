@@ -19,21 +19,35 @@ enum Launcher {
             showError("Für „\(bookmark.name)“ ist kein Host eingetragen.")
             return
         }
-        run(bookmark.commandLine, profile: bookmark.terminalProfile)
+        run(bookmark.commandLine, appearance: bookmark.appearance)
     }
 
-    static func run(_ command: String, profile: String = "") {
+    static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance()) {
         let cmd = escape(command)
-        let prof = escape(profile.trimmingCharacters(in: .whitespaces))
+        let prof = escape(a.profile.trimmingCharacters(in: .whitespaces))
         let source: String
 
         switch TerminalApp.current {
         case .terminal:
-            let setProfile = prof.isEmpty ? "" : """
-                try
-                    set current settings of t to settings set "\(prof)"
-                end try
-            """
+            var settings: [String] = []
+            if !prof.isEmpty { settings.append("set current settings of t to settings set \"\(prof)\"") }
+            if let c = a.theme.colors {
+                settings.append("set background color of t to \(rgb(c.background))")
+                settings.append("set normal text color of t to \(rgb(c.text))")
+                settings.append("set bold text color of t to \(rgb(c.bold))")
+                settings.append("set cursor color of t to \(rgb(c.cursor))")
+            }
+            let font = a.fontName.trimmingCharacters(in: .whitespaces)
+            if !font.isEmpty { settings.append("set font name of t to \"\(escape(font))\"") }
+            if a.fontSize > 0 { settings.append("set font size of t to \(a.fontSize)") }
+            if a.columns > 0 { settings.append("set number of columns of t to \(a.columns)") }
+            if a.rows > 0 { settings.append("set number of rows of t to \(a.rows)") }
+            if !a.title.isEmpty {
+                settings.append("set custom title of t to \"\(escape(a.title))\"")
+                settings.append("set title displays custom title of t to true")
+            }
+            // Jede Einstellung einzeln in try, damit ein Fehler die übrigen nicht verhindert.
+            let block = settings.map { "    try\n        \($0)\n    end try" }.joined(separator: "\n")
             source = """
             tell application "Terminal"
                 if it is running then
@@ -43,7 +57,7 @@ enum Launcher {
                     delay 0.3
                     set t to do script "\(cmd)" in window 1
                 end if
-            \(setProfile)
+            \(block)
                 activate
             end tell
             """
@@ -51,11 +65,25 @@ enum Launcher {
             let create = prof.isEmpty
                 ? "create window with default profile"
                 : "create window with profile \"\(prof)\""
+            var settings: [String] = []
+            if let c = a.theme.colors {
+                settings.append("set background color to \(rgb(c.background))")
+                settings.append("set foreground color to \(rgb(c.text))")
+                settings.append("set bold color to \(rgb(c.bold))")
+                settings.append("set cursor color to \(rgb(c.cursor))")
+            }
+            if a.columns > 0 { settings.append("set columns to \(a.columns)") }
+            if a.rows > 0 { settings.append("set rows to \(a.rows)") }
+            if !a.title.isEmpty { settings.append("set name to \"\(escape(a.title))\"") }
+            let block = settings.map { "        try\n            \($0)\n        end try" }.joined(separator: "\n")
             source = """
             tell application "iTerm"
                 activate
                 set w to (\(create))
-                tell current session of w to write text "\(cmd)"
+                tell current session of w
+            \(block)
+                    write text "\(cmd)"
+                end tell
             end tell
             """
         }
@@ -68,6 +96,12 @@ enum Launcher {
                 + "Prüfe unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, "
                 + "ob SSH Manager \(TerminalApp.current.rawValue) steuern darf.")
         }
+    }
+
+    /// 0xRRGGBB → AppleScript-Farbe {r, g, b} mit 16 Bit je Kanal.
+    private static func rgb(_ hex: UInt32) -> String {
+        let r = (hex >> 16) & 0xff, g = (hex >> 8) & 0xff, b = hex & 0xff
+        return "{\(r * 257), \(g * 257), \(b * 257)}"
     }
 
     private static func escape(_ s: String) -> String {

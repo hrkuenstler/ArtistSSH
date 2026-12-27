@@ -11,6 +11,8 @@ in Terminal oder iTerm2 öffnen. Nur SSH.
 - Verwaltungsfenster (⌘,) zum Anlegen, Bearbeiten, Duplizieren und Löschen
 - Pro Verbindung: Host, Benutzer, Port, Gruppe, Schlüsseldatei, Port-Forwards (L/R/D),
   weitere ssh-Optionen, Befehl nach Login, Terminal-Profil
+- Terminalfenster wie bei JellyfiSSH: Farbschema, Größe (Standard 140×40), Schrift
+  (Standard Monaco 13), Verbindungsname als Titel, Fenster schließt nach dem Logout
 - Vorschau der erzeugten `ssh`-Kommandozeile mit Kopieren-Knopf
 - Hosts aus `~/.ssh/config` erscheinen zusätzlich im Menü
 - Import der JellyfiSSH-Bookmarks (beim ersten Start automatisch, später über die Toolbar)

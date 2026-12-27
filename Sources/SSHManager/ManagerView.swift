@@ -156,6 +156,33 @@ struct BookmarkEditor: View {
                 TextField("Befehl nach Login", text: $bookmark.remoteCommand, prompt: Text("optional, z.B. tmux attach || tmux"))
                 TextField("Terminal-Profil", text: $bookmark.terminalProfile, prompt: Text("optional, z.B. Pro"))
             }
+            Section("Terminalfenster") {
+                Picker("Farbschema", selection: $bookmark.theme) {
+                    ForEach(TerminalTheme.allCases) { t in
+                        HStack {
+                            if let c = t.colors { ThemeSwatch(background: c.background, text: c.text) }
+                            Text(t.label)
+                        }
+                        .tag(t)
+                    }
+                }
+                HStack {
+                    TextField("Größe", value: $bookmark.columns, format: .number.grouping(.never))
+                    Text("×")
+                    TextField("", value: $bookmark.rows, format: .number.grouping(.never))
+                        .labelsHidden()
+                    Text("Zeichen").foregroundStyle(.secondary)
+                }
+                HStack {
+                    TextField("Schrift", text: $bookmark.fontName)
+                    TextField("", value: $bookmark.fontSize, format: .number.grouping(.never))
+                        .labelsHidden()
+                        .frame(width: 50)
+                    Text("pt").foregroundStyle(.secondary)
+                }
+                Toggle("Verbindungsname als Fenstertitel", isOn: $bookmark.titleFromName)
+                Toggle("Fenster nach dem Logout schließen", isOn: $bookmark.closeOnExit)
+            }
             Section("Befehl") {
                 Text(bookmark.commandLine)
                     .font(.system(.body, design: .monospaced))
@@ -196,4 +223,22 @@ final class ManagerUIState: ObservableObject {
 @MainActor
 final class LoginItemState: ObservableObject {
     @Published var enabled = SMAppService.mainApp.status == .enabled
+}
+
+struct ThemeSwatch: View {
+    let background: UInt32
+    let text: UInt32
+
+    var body: some View {
+        Text("Aa")
+            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .foregroundStyle(Self.color(text))
+            .frame(width: 22, height: 14)
+            .background(Self.color(background), in: RoundedRectangle(cornerRadius: 3))
+    }
+
+    static func color(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255,
+              blue: Double(hex & 0xff) / 255)
+    }
 }
