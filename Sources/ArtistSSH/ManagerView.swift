@@ -49,6 +49,7 @@ struct ManagerView: View {
                         .labelStyle(.titleAndIcon)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.blue)
                 .disabled(ui.selection == nil)
                 .keyboardShortcut(.return, modifiers: .command)
                 .help("Connect (⌘↩)")
