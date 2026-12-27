@@ -11,6 +11,8 @@ ArtistSSH ist an JellyfiSSH angelehnt, das es für neue Macs nicht mehr gibt (nu
 läuft nur über Rosetta). Vorhandene JellyfiSSH-Bookmarks werden beim ersten Start
 automatisch übernommen.
 
+<img src="docs/screenshot.png" width="820" alt="ArtistSSH-Hauptfenster mit Verbindungen in den Gruppen Home und Work">
+
 ## Funktionen
 
 - Verwaltungsfenster beim Start, App im Dock und zusätzlich in der Menüleiste

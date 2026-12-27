@@ -11,6 +11,8 @@ ArtistSSH is inspired by JellyfiSSH, which is no longer available for new Macs (
 runs only under Rosetta). Existing JellyfiSSH bookmarks are imported automatically on first
 launch.
 
+<img src="docs/screenshot.png" width="820" alt="ArtistSSH main window with connections grouped into Home and Work">
+
 ## Features
 
 - Management window on launch, app in the Dock and additionally in the menu bar
