@@ -85,6 +85,12 @@ Source strings in the code are English. German translations live in
 The Command Line Tools do not ship the SwiftUI macro plugin, so `@State` is not used.
 View state lives in small `ObservableObject` classes instead.
 
+## Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/hrkuenstler/ArtistSSH/issues/new/choose) (bug report or feature
+request). English or German is fine.
+
 ## License
 
 [MIT](LICENSE)

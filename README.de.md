@@ -86,6 +86,12 @@ Die Texte im Code sind englisch. Die deutschen Übersetzungen stehen in
 Die Command Line Tools enthalten das SwiftUI-Makro-Plugin nicht, deshalb wird `@State` nicht
 verwendet. Der Ansichtszustand liegt stattdessen in kleinen `ObservableObject`-Klassen.
 
+## Feedback
+
+Fehler gefunden oder eine Idee? Einfach ein
+[Issue](https://github.com/hrkuenstler/ArtistSSH/issues/new/choose) anlegen (Fehlermeldung
+oder Wunsch). Deutsch oder Englisch ist beides in Ordnung.
+
 ## Lizenz
 
 [MIT](LICENSE)

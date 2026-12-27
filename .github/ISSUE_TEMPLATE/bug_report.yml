@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem! Reports in German are welcome too.
+        Please do not post passwords, private keys or other secrets.
+  - type: input
+    id: version
+    attributes:
+      label: ArtistSSH version
+      description: Shown in Finder › Get Info on ArtistSSH.app, or the release you downloaded.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: terminal
+    attributes:
+      label: Terminal app
+      options:
+        - Terminal
+        - iTerm2
+        - Ghostty
+        - kitty
+        - WezTerm
+        - Alacritty
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select a connection
+        2. Click Connect
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Error messages and screenshots help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Generated ssh command (optional)
+      description: From the "Command" section of the connection. Replace host names or users if you prefer.
+      render: shell
