@@ -3,7 +3,6 @@ import AppKit
 
 @MainActor
 final class DesignsUIState: ObservableObject {
-    @Published var columns: NavigationSplitViewVisibility = .all
     @Published var selection: String? = TerminalDesign.standardID
 }
 
@@ -13,7 +12,7 @@ struct DesignsView: View {
     @StateObject private var ui = DesignsUIState()
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $ui.columns) {
+        NavigationSplitView {
             List(selection: $ui.selection) {
                 Section("Built-in") {
                     ForEach(TerminalDesign.builtIns) { row($0) }
@@ -28,6 +27,7 @@ struct DesignsView: View {
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 420)
             .toolbar(removing: .sidebarToggle)
+            .sidebarCannotCollapse()
             .onDeleteCommand { deleteSelected() }
         } detail: {
             if let id = ui.selection {
@@ -43,10 +43,6 @@ struct DesignsView: View {
             } else {
                 ContentUnavailableView("No Design Selected", systemImage: "paintpalette")
             }
-        }
-        // Seitenleiste darf nicht zugeklappt werden (z.B. durch Ziehen der Trennlinie)
-        .onChange(of: ui.columns) { _, visibility in
-            if visibility != .all { ui.columns = .all }
         }
         .toolbar {
             ToolbarItemGroup {

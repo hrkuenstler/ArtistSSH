@@ -8,7 +8,7 @@ struct ManagerView: View {
     @StateObject private var ui = ManagerUIState()
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $ui.columns) {
+        NavigationSplitView {
             List(selection: $ui.selection) {
                 ForEach(store.groups, id: \.self) { group in
                     Section(group) {
@@ -27,6 +27,7 @@ struct ManagerView: View {
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 420)
             .toolbar(removing: .sidebarToggle)
+            .sidebarCannotCollapse()
             .onDeleteCommand { if let id = ui.selection { delete(id) } }
             .safeAreaInset(edge: .bottom) { SettingsFooter() }
         } detail: {
@@ -38,10 +39,6 @@ struct ManagerView: View {
                                        systemImage: "terminal",
                                        description: Text("Select a connection on the left or create a new one with +."))
             }
-        }
-        // Seitenleiste darf nicht zugeklappt werden (z.B. durch Ziehen der Trennlinie)
-        .onChange(of: ui.columns) { _, visibility in
-            if visibility != .all { ui.columns = .all }
         }
         .toolbar {
             ToolbarItemGroup {
@@ -246,7 +243,6 @@ struct BookmarkEditor: View {
 
 @MainActor
 final class ManagerUIState: ObservableObject {
-    @Published var columns: NavigationSplitViewVisibility = .all
     @Published var selection: UUID?
     @Published var importMessage: String?
 }
