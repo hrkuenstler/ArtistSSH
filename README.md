@@ -6,6 +6,7 @@ in Terminal oder iTerm2 öffnen. Nur SSH.
 
 ## Funktionen
 
+- Beim Start öffnet sich das Verwaltungsfenster, die App erscheint im Dock
 - Menüleisten-Icon mit allen Verbindungen, bei mehreren Gruppen als Untermenüs
 - Verwaltungsfenster (⌘,) zum Anlegen, Bearbeiten, Duplizieren und Löschen
 - Pro Verbindung: Host, Benutzer, Port, Gruppe, Schlüsseldatei, Port-Forwards (L/R/D),
@@ -25,6 +26,7 @@ Benötigt nur die Xcode Command Line Tools (`xcode-select --install`).
 make install   # baut, kopiert nach /Applications und startet
 make run       # baut und startet aus build/
 make clean
+swift scripts/make-icon.swift   # App-Icon neu erzeugen (Resources/AppIcon.icns)
 ```
 
 Beim ersten Verbinden fragt macOS, ob SSH Manager Terminal bzw. iTerm steuern darf.

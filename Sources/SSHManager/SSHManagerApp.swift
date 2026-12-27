@@ -5,18 +5,17 @@ struct SSHManagerApp: App {
     @StateObject private var store = BookmarkStore()
 
     var body: some Scene {
-        MenuBarExtra("SSH Manager", systemImage: "terminal") {
-            MenuContent()
-                .environmentObject(store)
-        }
-
         Window("SSH Manager", id: "manager") {
             ManagerView()
                 .environmentObject(store)
                 .frame(minWidth: 680, minHeight: 420)
         }
         .defaultSize(width: 820, height: 520)
-        .defaultLaunchBehavior(.suppressed)
+
+        MenuBarExtra("SSH Manager", systemImage: "terminal") {
+            MenuContent()
+                .environmentObject(store)
+        }
     }
 }
 

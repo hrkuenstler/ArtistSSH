@@ -18,8 +18,8 @@
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
-	<key>LSUIElement</key>
-	<true/>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>SSH Manager öffnet SSH-Verbindungen in Terminal bzw. iTerm.</string>
 	<key>NSHighResolutionCapable</key>
