@@ -53,17 +53,12 @@ struct ManagerView: View {
             if let id = ui.selection { store.ensureUniqueName(id) }
         }
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button {
-                    if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
-                } label: {
-                    Label("Connect", systemImage: "play.fill")
-                        .labelStyle(.titleAndIcon)
-                }
-                .prominentBlueButton()
-                .disabled(ui.selection == nil)
-                .keyboardShortcut(.return, modifiers: .command)
-                .help("Connect (⌘↩)")
+            // macOS 26 legt um jeden Toolbar-Eintrag Glas und ignoriert Tönungen → eigener Stil
+            if #available(macOS 26.0, *) {
+                ToolbarItem(placement: .navigation) { connectButton }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigation) { connectButton }
             }
             ToolbarItemGroup {
                 Button { ui.selection = store.add(group: currentGroup).id } label: {
@@ -143,6 +138,19 @@ struct ManagerView: View {
         } message: {
             Text("Its \(store.bookmarks(in: ui.deletingGroup ?? "").count) connection(s) will be moved to “\(BookmarkStore.defaultGroup)”.")
         }
+    }
+
+    private var connectButton: some View {
+        Button {
+            if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
+        } label: {
+            Label("Connect", systemImage: "play.fill")
+                .labelStyle(.titleAndIcon)
+        }
+        .buttonStyle(FilledCapsuleButtonStyle())
+        .disabled(ui.selection == nil)
+        .keyboardShortcut(.return, modifiers: .command)
+        .help("Connect (⌘↩)")
     }
 
     private var currentGroup: String? {
