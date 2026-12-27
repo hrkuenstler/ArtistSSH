@@ -288,8 +288,6 @@ struct BookmarkEditor: View {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(bookmark.commandLine, forType: .string)
                     }
-                    Button("Connect") { store.connect(bookmark) }
-                        .buttonStyle(.borderedProminent)
                 }
             }
         }
