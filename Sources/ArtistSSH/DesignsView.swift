@@ -45,6 +45,12 @@ struct DesignsView: View {
                 ContentUnavailableView("No Design Selected", systemImage: "paintpalette")
             }
         }
+        .onChange(of: ui.selection) { old, _ in
+            if let old { store.ensureUniqueDesignName(old) }
+        }
+        .onDisappear {
+            if let id = ui.selection { store.ensureUniqueDesignName(id) }
+        }
         .toolbar {
             ToolbarItemGroup {
                 Menu {
@@ -177,6 +183,11 @@ struct DesignEditor: View {
             Group {
                 Section("Name") {
                     TextField("Name", text: $design.name)
+                    if !readOnly && store.isDesignNameTaken(design.name, except: design.id) {
+                        Label("This name is already in use. A number will be added.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 }
 
                 if !design.keepProfile {

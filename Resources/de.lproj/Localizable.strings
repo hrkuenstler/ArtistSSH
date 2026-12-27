@@ -1,6 +1,5 @@
 /* ArtistSSH – Deutsch (de-DE). Schlüssel = englischer Originaltext. */
 
-"%@ Copy" = "%@ Kopie";
 "%lld connection(s) imported." = "%lld Verbindung(en) importiert.";
 "Additional ssh options" = "Weitere ssh-Optionen";
 "Advanced" = "Erweitert";
@@ -96,3 +95,4 @@
 "From ~/.ssh/config" = "Aus ~/.ssh/config";
 "Older Bookmarks" = "Ältere Bookmarks";
 "Import connections" = "Verbindungen importieren";
+"This name is already in use. A number will be added." = "Dieser Name ist schon vergeben. Es wird eine Nummer angehängt.";

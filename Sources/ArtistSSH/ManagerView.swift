@@ -40,6 +40,13 @@ struct ManagerView: View {
                                        description: Text("Select a connection on the left or create a new one with +."))
             }
         }
+        // Beim Wechsel der Auswahl doppelten Namen der vorherigen Verbindung nummerieren
+        .onChange(of: ui.selection) { old, _ in
+            if let old { store.ensureUniqueName(old) }
+        }
+        .onDisappear {
+            if let id = ui.selection { store.ensureUniqueName(id) }
+        }
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Button {
@@ -221,6 +228,11 @@ struct BookmarkEditor: View {
         Form {
             Section("Connection") {
                 TextField("Name", text: $bookmark.name)
+                if store.isNameTaken(bookmark.name, except: bookmark.id) {
+                    Label("This name is already in use. A number will be added.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
                 TextField("Host", text: $bookmark.host, prompt: Text("hostname or IP"))
                 TextField("User", text: $bookmark.user, prompt: Text("optional"))
                 TextField("Port", value: $bookmark.port, format: .number.grouping(.never))

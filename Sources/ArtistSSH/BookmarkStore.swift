@@ -48,6 +48,77 @@ final class BookmarkStore: ObservableObject {
             // Erster Start: vorhandene Bookmarks der Vorgänger-App automatisch übernehmen.
             bookmarks = (try? LegacyImporter.load()) ?? []
         }
+        // Doppelte Namen aus älteren Daten bereinigen
+        let fixedBookmarks = Self.uniquified(bookmarks.map(\.name))
+        if fixedBookmarks != bookmarks.map(\.name) {
+            for i in bookmarks.indices { bookmarks[i].name = fixedBookmarks[i] }
+        }
+        let fixedDesigns = Self.uniquified(designs.map(\.name), reserved: TerminalDesign.builtIns.map(\.name))
+        if fixedDesigns != designs.map(\.name) {
+            for i in designs.indices { designs[i].name = fixedDesigns[i] }
+        }
+    }
+
+    // MARK: Eindeutige Namen
+
+    private static func normalized(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    /// Name ohne angehängte Nummer: "pi #2" → "pi".
+    private static func baseName(_ name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let range = trimmed.range(of: #"\s#\d+$"#, options: .regularExpression) {
+            return String(trimmed[..<range.lowerBound])
+        }
+        return trimmed
+    }
+
+    /// Gibt `desired` zurück, wenn der Name frei ist, sonst "Basis #1", "Basis #2", …
+    static func uniqueName(_ desired: String, among names: [String]) -> String {
+        let taken = Set(names.map(normalized))
+        let wanted = desired.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !wanted.isEmpty, !taken.contains(normalized(wanted)) { return wanted }
+        let base = baseName(wanted.isEmpty ? String(localized: "New Connection") : wanted)
+        // Nach der höchsten vorhandenen Nummer weiterzählen ("pi #2" → "pi #3")
+        let prefix = normalized(base) + " #"
+        let highest = taken.compactMap { name -> Int? in
+            name.hasPrefix(prefix) ? Int(name.dropFirst(prefix.count)) : nil
+        }.max() ?? 0
+        return "\(base) #\(highest + 1)"
+    }
+
+    /// Macht eine Namensliste eindeutig; der jeweils erste Name behält seinen Namen.
+    private static func uniquified(_ names: [String], reserved: [String] = []) -> [String] {
+        var used = reserved
+        return names.map { name in
+            let unique = uniqueName(name, among: used)
+            used.append(unique)
+            return unique
+        }
+    }
+
+    func isNameTaken(_ name: String, except id: UUID) -> Bool {
+        bookmarks.contains { $0.id != id && Self.normalized($0.name) == Self.normalized(name) }
+    }
+
+    /// Hängt eine Nummer an, falls der Name der Verbindung schon vergeben (oder leer) ist.
+    func ensureUniqueName(_ id: UUID) {
+        guard let i = bookmarks.firstIndex(where: { $0.id == id }) else { return }
+        let others = bookmarks.filter { $0.id != id }.map(\.name)
+        let unique = Self.uniqueName(bookmarks[i].name, among: others)
+        if unique != bookmarks[i].name { bookmarks[i].name = unique }
+    }
+
+    func isDesignNameTaken(_ name: String, except id: String) -> Bool {
+        allDesigns.contains { $0.id != id && Self.normalized($0.name) == Self.normalized(name) }
+    }
+
+    func ensureUniqueDesignName(_ id: String) {
+        guard let i = designs.firstIndex(where: { $0.id == id }) else { return }
+        let others = allDesigns.filter { $0.id != id }.map(\.name)
+        let unique = Self.uniqueName(designs[i].name, among: others)
+        if unique != designs[i].name { designs[i].name = unique }
     }
 
     /// Übernimmt Einstellungen aus der früheren Bundle-ID "local.artistssh".
@@ -118,7 +189,7 @@ final class BookmarkStore: ObservableObject {
         var d = source
         d.id = UUID().uuidString
         d.keepProfile = false
-        d.name = name ?? String(localized: "\(source.name) Copy")
+        d.name = Self.uniqueName(name ?? source.name, among: allDesigns.map(\.name))
         designs.append(d)
         return d.id
     }
@@ -164,6 +235,7 @@ final class BookmarkStore: ObservableObject {
     func add(group: String? = nil) -> Bookmark {
         var b = Bookmark()
         if let group { b.group = group }
+        b.name = Self.uniqueName(b.name, among: bookmarks.map(\.name))
         bookmarks.append(b)
         return b
     }
@@ -172,7 +244,7 @@ final class BookmarkStore: ObservableObject {
     func duplicate(_ id: UUID) -> Bookmark? {
         guard var b = bookmarks.first(where: { $0.id == id }) else { return nil }
         b.id = UUID()
-        b.name = String(localized: "\(b.name) Copy")
+        b.name = Self.uniqueName(b.name, among: bookmarks.map(\.name))
         bookmarks.append(b)
         return b
     }
@@ -193,7 +265,12 @@ final class BookmarkStore: ObservableObject {
 
     private func addImported(_ imported: [Bookmark]) -> Int {
         let existing = Set(bookmarks.map { "\($0.name)|\($0.host)|\($0.user)" })
-        let new = imported.filter { !existing.contains("\($0.name)|\($0.host)|\($0.user)") }
+        var new = imported.filter { !existing.contains("\($0.name)|\($0.host)|\($0.user)") }
+        var names = bookmarks.map(\.name)
+        for i in new.indices {
+            new[i].name = Self.uniqueName(new[i].name, among: names)
+            names.append(new[i].name)
+        }
         bookmarks.append(contentsOf: new)
         return new.count
     }
