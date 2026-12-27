@@ -115,3 +115,11 @@
 "Later" = "Mai târziu";
 "The new language is used after ArtistSSH restarts." = "Noua limbă va fi folosită după repornirea ArtistSSH.";
 "Host and user must not start with “-”." = "Gazda și utilizatorul nu pot începe cu „-”.";
+"Check for Updates…" = "Caută actualizări…";
+"Check for Updates Automatically" = "Caută automat actualizări";
+"Update Available" = "Actualizare disponibilă";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ este disponibil. Ai versiunea %@.";
+"Download" = "Descarcă";
+"ArtistSSH Is Up to Date" = "ArtistSSH este actualizat";
+"Version %@ is the newest version." = "Versiunea %@ este cea mai nouă.";
+"Could Not Check for Updates" = "Nu s-au putut căuta actualizări";

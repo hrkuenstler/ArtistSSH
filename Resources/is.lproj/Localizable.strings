@@ -115,3 +115,11 @@
 "Later" = "Síðar";
 "The new language is used after ArtistSSH restarts." = "Nýja tungumálið er notað eftir að ArtistSSH er endurræst.";
 "Host and user must not start with “-”." = "Hýsill og notandi mega ekki byrja á „-“.";
+"Check for Updates…" = "Leita að uppfærslum…";
+"Check for Updates Automatically" = "Leita sjálfkrafa að uppfærslum";
+"Update Available" = "Uppfærsla í boði";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ er í boði. Þú ert með útgáfu %@.";
+"Download" = "Sækja";
+"ArtistSSH Is Up to Date" = "ArtistSSH er uppfært";
+"Version %@ is the newest version." = "Útgáfa %@ er nýjasta útgáfan.";
+"Could Not Check for Updates" = "Ekki tókst að leita að uppfærslum";

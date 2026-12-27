@@ -115,3 +115,11 @@
 "Later" = "Vėliau";
 "The new language is used after ArtistSSH restarts." = "Nauja kalba bus naudojama iš naujo paleidus ArtistSSH.";
 "Host and user must not start with “-”." = "Pagrindinis kompiuteris ir naudotojas negali prasidėti „-“.";
+"Check for Updates…" = "Tikrinti, ar yra naujinių…";
+"Check for Updates Automatically" = "Automatiškai tikrinti, ar yra naujinių";
+"Update Available" = "Yra naujinys";
+"ArtistSSH %@ is available. You have version %@." = "Galima ArtistSSH %@. Jūsų versija – %@.";
+"Download" = "Atsisiųsti";
+"ArtistSSH Is Up to Date" = "ArtistSSH yra naujausias";
+"Version %@ is the newest version." = "Versija %@ yra naujausia.";
+"Could Not Check for Updates" = "Nepavyko patikrinti, ar yra naujinių";

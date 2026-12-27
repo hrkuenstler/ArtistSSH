@@ -115,3 +115,11 @@
 "Later" = "Més tard";
 "The new language is used after ArtistSSH restarts." = "El nou idioma s’utilitzarà quan es reiniciï ArtistSSH.";
 "Host and user must not start with “-”." = "L’amfitrió i l’usuari no poden començar amb «-».";
+"Check for Updates…" = "Cerca actualitzacions…";
+"Check for Updates Automatically" = "Cerca actualitzacions automàticament";
+"Update Available" = "Actualització disponible";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ ja està disponible. Tens la versió %@.";
+"Download" = "Baixa";
+"ArtistSSH Is Up to Date" = "ArtistSSH està actualitzat";
+"Version %@ is the newest version." = "La versió %@ és la més recent.";
+"Could Not Check for Updates" = "No s’han pogut cercar actualitzacions";

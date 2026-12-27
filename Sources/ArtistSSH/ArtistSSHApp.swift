@@ -4,6 +4,10 @@ import SwiftUI
 struct ArtistSSHApp: App {
     @StateObject private var store = BookmarkStore()
 
+    init() {
+        Updater.shared.checkAutomaticallyIfDue()
+    }
+
     var body: some Scene {
         Window("ArtistSSH", id: "manager") {
             ManagerView()
@@ -12,6 +16,8 @@ struct ArtistSSHApp: App {
         }
         .defaultSize(width: 820, height: 620)
         .commands {
+            // "Check for Updates…" in the ArtistSSH menu, below "About ArtistSSH"
+            CommandGroup(after: .appInfo) { UpdateMenuItems() }
             // Own "Language" menu in the menu bar
             CommandMenu("Language") { LanguageMenuItems() }
         }
@@ -66,6 +72,9 @@ struct MenuContent: View {
         Button("Designs…") {
             openWindow(id: "designs")
             NSApp.activate()
+        }
+        Button("Check for Updates…") {
+            Task { await Updater.shared.check(userInitiated: true) }
         }
         Button("Quit ArtistSSH") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

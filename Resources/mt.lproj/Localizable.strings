@@ -115,3 +115,11 @@
 "Later" = "Aktar tard";
 "The new language is used after ArtistSSH restarts." = "Il-lingwa l-ġdida tintuża wara li ArtistSSH jerġa’ jinbeda.";
 "Host and user must not start with “-”." = "Il-host u l-utent ma jistgħux jibdew b’“-”.";
+"Check for Updates…" = "Iċċekkja għal aġġornamenti…";
+"Check for Updates Automatically" = "Iċċekkja għal aġġornamenti awtomatikament";
+"Update Available" = "Aġġornament disponibbli";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ huwa disponibbli. Għandek il-verżjoni %@.";
+"Download" = "Niżżel";
+"ArtistSSH Is Up to Date" = "ArtistSSH huwa aġġornat";
+"Version %@ is the newest version." = "Il-verżjoni %@ hija l-aktar ġdida.";
+"Could Not Check for Updates" = "Ma setax isir iċ-ċekk għal aġġornamenti";

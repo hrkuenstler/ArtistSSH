@@ -115,3 +115,11 @@
 "Later" = "Pozneje";
 "The new language is used after ArtistSSH restarts." = "Novi jezik bo uporabljen po ponovnem zagonu ArtistSSH.";
 "Host and user must not start with “-”." = "Gostitelj in uporabnik se ne smeta začeti z »-«.";
+"Check for Updates…" = "Preveri posodobitve…";
+"Check for Updates Automatically" = "Samodejno preverjaj posodobitve";
+"Update Available" = "Na voljo je posodobitev";
+"ArtistSSH %@ is available. You have version %@." = "Na voljo je ArtistSSH %@. Imate različico %@.";
+"Download" = "Prenesi";
+"ArtistSSH Is Up to Date" = "ArtistSSH je posodobljen";
+"Version %@ is the newest version." = "Različica %@ je najnovejša.";
+"Could Not Check for Updates" = "Posodobitev ni bilo mogoče preveriti";

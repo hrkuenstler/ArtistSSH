@@ -115,3 +115,11 @@
 "Later" = "Αργότερα";
 "The new language is used after ArtistSSH restarts." = "Η νέα γλώσσα θα χρησιμοποιηθεί μετά την επανεκκίνηση του ArtistSSH.";
 "Host and user must not start with “-”." = "Ο κεντρικός υπολογιστής και ο χρήστης δεν μπορούν να ξεκινούν με «-».";
+"Check for Updates…" = "Έλεγχος για ενημερώσεις…";
+"Check for Updates Automatically" = "Αυτόματος έλεγχος για ενημερώσεις";
+"Update Available" = "Διαθέσιμη ενημέρωση";
+"ArtistSSH %@ is available. You have version %@." = "Το ArtistSSH %@ είναι διαθέσιμο. Έχετε την έκδοση %@.";
+"Download" = "Λήψη";
+"ArtistSSH Is Up to Date" = "Το ArtistSSH είναι ενημερωμένο";
+"Version %@ is the newest version." = "Η έκδοση %@ είναι η πιο πρόσφατη.";
+"Could Not Check for Updates" = "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις";

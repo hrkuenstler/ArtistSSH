@@ -115,3 +115,11 @@
 "Later" = "Později";
 "The new language is used after ArtistSSH restarts." = "Nový jazyk se použije po restartu ArtistSSH.";
 "Host and user must not start with “-”." = "Hostitel a uživatel nesmí začínat znakem „-“.";
+"Check for Updates…" = "Vyhledat aktualizace…";
+"Check for Updates Automatically" = "Vyhledávat aktualizace automaticky";
+"Update Available" = "Je k dispozici aktualizace";
+"ArtistSSH %@ is available. You have version %@." = "Je k dispozici ArtistSSH %@. Máte verzi %@.";
+"Download" = "Stáhnout";
+"ArtistSSH Is Up to Date" = "ArtistSSH je aktuální";
+"Version %@ is the newest version." = "Verze %@ je nejnovější.";
+"Could Not Check for Updates" = "Aktualizace nelze vyhledat";

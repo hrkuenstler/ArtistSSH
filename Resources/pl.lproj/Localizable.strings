@@ -115,3 +115,11 @@
 "Later" = "Później";
 "The new language is used after ArtistSSH restarts." = "Nowy język zostanie użyty po ponownym uruchomieniu ArtistSSH.";
 "Host and user must not start with “-”." = "Host i użytkownik nie mogą zaczynać się od „-”.";
+"Check for Updates…" = "Sprawdź uaktualnienia…";
+"Check for Updates Automatically" = "Automatycznie sprawdzaj uaktualnienia";
+"Update Available" = "Dostępne uaktualnienie";
+"ArtistSSH %@ is available. You have version %@." = "Dostępny jest ArtistSSH %@. Masz wersję %@.";
+"Download" = "Pobierz";
+"ArtistSSH Is Up to Date" = "ArtistSSH jest aktualny";
+"Version %@ is the newest version." = "Wersja %@ jest najnowsza.";
+"Could Not Check for Updates" = "Nie udało się sprawdzić uaktualnień";

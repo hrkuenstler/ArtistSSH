@@ -17,12 +17,14 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
+      # The code uses macOS 26 APIs (behind #available), so Xcode 26 or later is needed
       - name: Select newest Xcode
         run: |
+          ls -d /Applications/Xcode_*.app
           XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           echo "Using $XCODE"

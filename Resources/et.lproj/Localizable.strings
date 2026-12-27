@@ -115,3 +115,11 @@
 "Later" = "Hiljem";
 "The new language is used after ArtistSSH restarts." = "Uus keel võetakse kasutusele pärast ArtistSSH taaskäivitamist.";
 "Host and user must not start with “-”." = "Host ja kasutaja ei tohi alata märgiga „-”.";
+"Check for Updates…" = "Otsi uuendusi…";
+"Check for Updates Automatically" = "Otsi uuendusi automaatselt";
+"Update Available" = "Uuendus on saadaval";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ on saadaval. Sinu versioon on %@.";
+"Download" = "Laadi alla";
+"ArtistSSH Is Up to Date" = "ArtistSSH on ajakohane";
+"Version %@ is the newest version." = "Versioon %@ on uusim.";
+"Could Not Check for Updates" = "Uuenduste otsimine ebaõnnestus";

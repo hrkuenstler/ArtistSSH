@@ -86,6 +86,10 @@ Code in sie einschleusen. Sie fragt nur nach der Erlaubnis, Terminal bzw. iTerm2
   ssh config ungeprüft importieren).
 - Host und Benutzer dürfen nicht mit `-` beginnen, damit sie nicht als ssh-Optionen
   gelesen werden.
+- Update-Prüfung: Beim Start (höchstens einmal am Tag) und über ArtistSSH › Nach Updates
+  suchen … fragt die App bei der GitHub-Schnittstelle nach dem neuesten Release. Außer der
+  Anfrage selbst werden keine Daten gesendet, und es wird nichts automatisch geladen oder
+  installiert. Abschalten über ArtistSSH › Automatisch nach Updates suchen.
 
 ## Aus dem Quellcode bauen
 

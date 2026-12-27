@@ -115,3 +115,11 @@
 "Later" = "Később";
 "The new language is used after ArtistSSH restarts." = "Az új nyelv az ArtistSSH újraindítása után lép életbe.";
 "Host and user must not start with “-”." = "A gazdagép és a felhasználó nem kezdődhet „-” karakterrel.";
+"Check for Updates…" = "Frissítések keresése…";
+"Check for Updates Automatically" = "Frissítések automatikus keresése";
+"Update Available" = "Frissítés érhető el";
+"ArtistSSH %@ is available. You have version %@." = "Elérhető az ArtistSSH %@. Az Ön verziója: %@.";
+"Download" = "Letöltés";
+"ArtistSSH Is Up to Date" = "Az ArtistSSH naprakész";
+"Version %@ is the newest version." = "A(z) %@ verzió a legújabb.";
+"Could Not Check for Updates" = "Nem sikerült frissítéseket keresni";

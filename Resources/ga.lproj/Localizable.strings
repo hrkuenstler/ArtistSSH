@@ -115,3 +115,11 @@
 "Later" = "Ar ball";
 "The new language is used after ArtistSSH restarts." = "Úsáidfear an teanga nua nuair a atosófar ArtistSSH.";
 "Host and user must not start with “-”." = "Ní féidir leis an óstríomhaire ná leis an úsáideoir tosú le “-”.";
+"Check for Updates…" = "Seiceáil le haghaidh nuashonruithe…";
+"Check for Updates Automatically" = "Seiceáil go huathoibríoch le haghaidh nuashonruithe";
+"Update Available" = "Nuashonrú ar fáil";
+"ArtistSSH %@ is available. You have version %@." = "Tá ArtistSSH %@ ar fáil. Tá leagan %@ agat.";
+"Download" = "Íoslódáil";
+"ArtistSSH Is Up to Date" = "Tá ArtistSSH cothrom le dáta";
+"Version %@ is the newest version." = "Is é leagan %@ an leagan is nuaí.";
+"Could Not Check for Updates" = "Níorbh fhéidir seiceáil le haghaidh nuashonruithe";

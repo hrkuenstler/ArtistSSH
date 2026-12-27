@@ -115,3 +115,11 @@
 "Later" = "Vēlāk";
 "The new language is used after ArtistSSH restarts." = "Jaunā valoda tiks izmantota pēc ArtistSSH restartēšanas.";
 "Host and user must not start with “-”." = "Resursdators un lietotājs nedrīkst sākties ar „-”.";
+"Check for Updates…" = "Meklēt atjauninājumus…";
+"Check for Updates Automatically" = "Automātiski meklēt atjauninājumus";
+"Update Available" = "Pieejams atjauninājums";
+"ArtistSSH %@ is available. You have version %@." = "Pieejama ArtistSSH %@. Jums ir versija %@.";
+"Download" = "Lejupielādēt";
+"ArtistSSH Is Up to Date" = "ArtistSSH ir atjaunināta";
+"Version %@ is the newest version." = "Versija %@ ir jaunākā.";
+"Could Not Check for Updates" = "Neizdevās meklēt atjauninājumus";

@@ -115,3 +115,11 @@
 "Later" = "Myöhemmin";
 "The new language is used after ArtistSSH restarts." = "Uusi kieli otetaan käyttöön, kun ArtistSSH käynnistetään uudelleen.";
 "Host and user must not start with “-”." = "Isäntä ja käyttäjä eivät voi alkaa merkillä ”-”.";
+"Check for Updates…" = "Tarkista päivitykset…";
+"Check for Updates Automatically" = "Tarkista päivitykset automaattisesti";
+"Update Available" = "Päivitys saatavilla";
+"ArtistSSH %@ is available. You have version %@." = "ArtistSSH %@ on saatavilla. Sinulla on versio %@.";
+"Download" = "Lataa";
+"ArtistSSH Is Up to Date" = "ArtistSSH on ajan tasalla";
+"Version %@ is the newest version." = "Versio %@ on uusin versio.";
+"Could Not Check for Updates" = "Päivityksiä ei voitu tarkistaa";

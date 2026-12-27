@@ -84,6 +84,10 @@ injecting code into it. It only asks for permission to control Terminal or iTerm
   Only use connection data you trust (e.g. do not import someone else's ssh config
   unchecked).
 - Host and user must not start with `-`, so they cannot be read as ssh options.
+- Update check: at launch (at most once a day) and via ArtistSSH › Check for Updates…, the
+  app asks the GitHub API for the latest release. No data besides the request itself is
+  sent, and nothing is downloaded or installed automatically. It can be turned off with
+  ArtistSSH › Check for Updates Automatically.
 
 ## Build from source
 
