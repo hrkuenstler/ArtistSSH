@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH este actualizat";
 "Version %@ is the newest version." = "Versiunea %@ este cea mai nouă.";
 "Could Not Check for Updates" = "Nu s-au putut căuta actualizări";
+"Disconnect" = "Deconectează";
+"Close" = "Închide";
+"Connection closed" = "Conexiune închisă";
+"Settings" = "Configurări";
+"Sessions" = "Sesiuni";
+"%lld connection(s) are still open and will be closed." = "%lld conexiune(i) sunt încă deschise și vor fi închise.";
+"Log sessions" = "Înregistrează sesiunile";
+"Show Logs" = "Afișează jurnalele";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Salvează ieșirea fiecărei sesiuni noi deschise în ArtistSSH într-un fișier propriu.";
+"The log file could not be created:\n%@" = "Fișierul jurnal nu a putut fi creat:\n%@";

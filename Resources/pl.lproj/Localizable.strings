@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH jest aktualny";
 "Version %@ is the newest version." = "Wersja %@ jest najnowsza.";
 "Could Not Check for Updates" = "Nie udało się sprawdzić uaktualnień";
+"Disconnect" = "Rozłącz";
+"Close" = "Zamknij";
+"Connection closed" = "Połączenie zamknięte";
+"Settings" = "Ustawienia";
+"Sessions" = "Sesje";
+"%lld connection(s) are still open and will be closed." = "Liczba otwartych połączeń, które zostaną zamknięte: %lld.";
+"Log sessions" = "Zapisuj sesje w dzienniku";
+"Show Logs" = "Pokaż dzienniki";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Zapisuje dane wyjściowe każdej nowej sesji otwartej w ArtistSSH w osobnym pliku.";
+"The log file could not be created:\n%@" = "Nie można utworzyć pliku dziennika:\n%@";

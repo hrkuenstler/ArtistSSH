@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH ir atjaunināta";
 "Version %@ is the newest version." = "Versija %@ ir jaunākā.";
 "Could Not Check for Updates" = "Neizdevās meklēt atjauninājumus";
+"Disconnect" = "Atvienot";
+"Close" = "Aizvērt";
+"Connection closed" = "Savienojums aizvērts";
+"Settings" = "Iestatījumi";
+"Sessions" = "Sesijas";
+"%lld connection(s) are still open and will be closed." = "Vēl atvērtie savienojumi, kas tiks aizvērti: %lld.";
+"Log sessions" = "Reģistrēt sesijas";
+"Show Logs" = "Rādīt žurnālus";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Saglabā katras jaunas ArtistSSH atvērtās sesijas izvadi atsevišķā failā.";
+"The log file could not be created:\n%@" = "Neizdevās izveidot žurnāla failu:\n%@";

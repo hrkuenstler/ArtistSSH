@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH je aktuálny";
 "Version %@ is the newest version." = "Verzia %@ je najnovšia.";
 "Could Not Check for Updates" = "Aktualizácie sa nepodarilo vyhľadať";
+"Disconnect" = "Odpojiť";
+"Close" = "Zavrieť";
+"Connection closed" = "Pripojenie ukončené";
+"Settings" = "Nastavenia";
+"Sessions" = "Relácie";
+"%lld connection(s) are still open and will be closed." = "Počet stále otvorených pripojení, ktoré budú ukončené: %lld.";
+"Log sessions" = "Protokolovať relácie";
+"Show Logs" = "Zobraziť protokoly";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Uloží výstup každej novej relácie otvorenej v ArtistSSH do vlastného súboru.";
+"The log file could not be created:\n%@" = "Súbor protokolu sa nepodarilo vytvoriť:\n%@";

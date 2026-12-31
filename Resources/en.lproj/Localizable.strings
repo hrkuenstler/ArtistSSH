@@ -1,1 +1,11 @@
 /* ArtistSSH – English (en-US). Keys are the source strings. */
+"Disconnect" = "Disconnect";
+"Close" = "Close";
+"Connection closed" = "Connection closed";
+"Settings" = "Settings";
+"Sessions" = "Sessions";
+"%lld connection(s) are still open and will be closed." = "%lld connection(s) are still open and will be closed.";
+"Log sessions" = "Log sessions";
+"Show Logs" = "Show Logs";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Saves the output of each new session opened in ArtistSSH to its own file.";
+"The log file could not be created:\n%@" = "The log file could not be created:\n%@";

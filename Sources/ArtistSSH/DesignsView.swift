@@ -10,6 +10,7 @@ final class DesignsUIState: ObservableObject {
 /// Window for managing terminal designs.
 struct DesignsView: View {
     @EnvironmentObject private var store: BookmarkStore
+    @Environment(\.openWindow) private var openWindow
     @StateObject private var ui = DesignsUIState()
 
     var body: some View {
@@ -81,7 +82,8 @@ struct DesignsView: View {
                 .help("Use as the default design for all connections without their own assignment")
 
                 Button {
-                    Launcher.run(DesignPreview.sampleCommand, appearance: selectedDesign.appearance(title: selectedDesign.name), keepOpen: true)
+                    Launcher.run(DesignPreview.sampleCommand, name: selectedDesign.name, design: selectedDesign, keepOpen: true)
+                    if TerminalApp.current == .embedded { openWindow(id: "manager") }
                 } label: {
                     Label("Test in Terminal", systemImage: "play.rectangle")
                 }

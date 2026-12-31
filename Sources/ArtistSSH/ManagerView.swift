@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct ManagerView: View {
     @EnvironmentObject private var store: BookmarkStore
     @Environment(\.openWindow) private var openWindow
+    @ObservedObject private var sessions = SessionManager.shared
     @StateObject private var ui = ManagerUIState()
 
     var body: some View {
@@ -13,10 +14,13 @@ struct ManagerView: View {
                 ForEach(store.groups, id: \.self) { group in
                     Section {
                         ForEach(store.bookmarks(in: group)) { b in
-                            Label(b.name, systemImage: "server.rack")
+                            sidebarRow(b.name, session: sessions.session(for: b.id))
                                 .tag(b.id)
                                 .contextMenu {
                                     Button("Connect") { store.connect(b) }
+                                    if sessions.session(for: b.id)?.isRunning == true {
+                                        Button("Disconnect") { sessions.close(b.id) }
+                                    }
                                     Button("Duplicate") { ui.selection = store.duplicate(b.id)?.id }
                                     Divider()
                                     Button("Delete", role: .destructive) { delete(b.id) }
@@ -27,18 +31,37 @@ struct ManagerView: View {
                             .contextMenu { GroupActionButtons(group: group) }
                     }
                 }
+                // Open without a saved connection: hosts from ~/.ssh/config, design test
+                if !sessions.otherSessions.isEmpty {
+                    Section("Sessions") {
+                        ForEach(sessions.otherSessions) { s in
+                            sidebarRow(s.name, session: s)
+                                .tag(s.id)
+                                .contextMenu { Button("Close") { sessions.close(s.id) } }
+                        }
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: SettingsFooter.minimumWidth, ideal: SettingsFooter.minimumWidth, max: 420)
             .toolbar(removing: .sidebarToggle)
             .sidebarCannotCollapse(minimumWidth: SettingsFooter.minimumWidth)
-            .onDeleteCommand { if let id = ui.selection { delete(id) } }
+            .onDeleteCommand { if let b = selectedBookmark { delete(b.id) } }
             .safeAreaInset(edge: .bottom) { SettingsFooter() }
             .environmentObject(ui)
         } detail: {
-            if let id = ui.selection, let binding = store.binding(for: id) {
-                BookmarkEditor(bookmark: binding)
-                    .environmentObject(ui)
-                    .id(id)
+            if let session = sessions.session(for: ui.selection) {
+                VStack(spacing: 0) {
+                    SessionBar(session: session) { connectSelected() }
+                    if session.showsSettings, let binding = store.binding(for: session.id) {
+                        editor(binding)
+                    } else {
+                        Divider()
+                        TerminalPane(session: session, design: selectedBookmark.map(store.design(for:)))
+                            .id(ObjectIdentifier(session))
+                    }
+                }
+            } else if let id = ui.selection, let binding = store.binding(for: id) {
+                editor(binding)
             } else {
                 ContentUnavailableView("No Connection Selected",
                                        systemImage: "terminal",
@@ -48,6 +71,15 @@ struct ManagerView: View {
         // When the selection changes, number a duplicate name of the previous connection
         .onChange(of: ui.selection) { old, _ in
             if let old { store.ensureUniqueName(old) }
+        }
+        // A new connection was opened (also from the menu bar while the window was closed)
+        .onChange(of: sessions.revealed, initial: true) { _, id in
+            guard let id else { return }
+            ui.selection = id
+            sessions.revealed = nil
+        }
+        .onChange(of: sessions.otherSessions.map(\.id)) { old, new in
+            if let id = ui.selection, old.contains(id), !new.contains(id) { ui.selection = nil }
         }
         .onDisappear {
             if let id = ui.selection { store.ensureUniqueName(id) }
@@ -75,18 +107,18 @@ struct ManagerView: View {
                 }
                 .controlSize(.large)
                 .help("New Connection")
-                Button { if let id = ui.selection { ui.selection = store.duplicate(id)?.id } } label: {
+                Button { if let b = selectedBookmark { ui.selection = store.duplicate(b.id)?.id } } label: {
                     Label("Duplicate", systemImage: "plus.square.on.square")
                         .imageScale(.large)
                 }
-                .disabled(ui.selection == nil)
+                .disabled(selectedBookmark == nil)
                 .controlSize(.large)
                 .help("Duplicate")
-                Button { if let id = ui.selection { delete(id) } } label: {
+                Button { if let b = selectedBookmark { delete(b.id) } } label: {
                     Label("Delete", systemImage: "trash")
                         .imageScale(.large)
                 }
-                .disabled(ui.selection == nil)
+                .disabled(selectedBookmark == nil)
                 .controlSize(.large)
                 .help("Delete")
                 Button {
@@ -168,9 +200,10 @@ struct ManagerView: View {
 
     private var connectButton: some View {
         Button {
-            if let b = store.bookmarks.first(where: { $0.id == ui.selection }) { store.connect(b) }
+            if isConnected, let id = ui.selection { sessions.close(id) } else { connectSelected() }
         } label: {
-            Label("Connect", systemImage: "play.fill")
+            Label(isConnected ? LocalizedStringKey("Disconnect") : LocalizedStringKey("Connect"),
+                  systemImage: isConnected ? "stop.fill" : "play.fill")
                 .labelStyle(.titleAndIcon)
         }
         // Plain bordered button: borderedProminent looks different per SDK (blue accent color
@@ -178,12 +211,44 @@ struct ManagerView: View {
         .buttonStyle(.bordered)
         .controlSize(.large)
         .disabled(ui.selection == nil)
-        .keyboardShortcut(.return, modifiers: .command)
-        .help("Connect (⌘↩)")
+        // No shortcut for "Disconnect", so ⌘↩ never ends a connection by accident
+        .keyboardShortcut(isConnected ? nil : KeyboardShortcut(.return, modifiers: .command))
+        .help(isConnected ? LocalizedStringKey("Disconnect") : LocalizedStringKey("Connect (⌘↩)"))
     }
 
-    private var currentGroup: String? {
-        store.bookmarks.first(where: { $0.id == ui.selection })?.group
+    private var selectedBookmark: Bookmark? {
+        store.bookmarks.first { $0.id == ui.selection }
+    }
+
+    private var currentGroup: String? { selectedBookmark?.group }
+
+    /// true if the selected connection is running inside the app.
+    private var isConnected: Bool {
+        sessions.session(for: ui.selection)?.isRunning == true
+    }
+
+    private func connectSelected() {
+        if let b = selectedBookmark {
+            store.connect(b)
+        } else if let s = sessions.session(for: ui.selection) {
+            sessions.open(name: s.name, command: s.command, design: store.defaultDesign, closeOnExit: s.closeOnExit)
+        }
+    }
+
+    private func editor(_ binding: Binding<Bookmark>) -> some View {
+        BookmarkEditor(bookmark: binding)
+            .environmentObject(ui)
+            .id(binding.wrappedValue.id)
+    }
+
+    private func sidebarRow(_ name: String, session: SSHSession?) -> some View {
+        HStack {
+            Label(name, systemImage: "server.rack")
+            if let session {
+                Spacer()
+                SessionDot(isRunning: session.isRunning)
+            }
+        }
     }
 
     /// Asks before deleting (see confirmationDialog).
@@ -192,6 +257,7 @@ struct ManagerView: View {
     }
 
     private func performDelete(_ id: UUID) {
+        sessions.close(id)
         store.delete(id)
         if ui.selection == id { ui.selection = nil }
     }
@@ -207,7 +273,8 @@ struct ManagerView: View {
 }
 
 struct SettingsFooter: View {
-    @AppStorage(TerminalApp.defaultsKey, store: AppEnvironment.defaults) private var terminal = TerminalApp.terminal.rawValue
+    @AppStorage(TerminalApp.defaultsKey, store: AppEnvironment.defaults) private var terminal = TerminalApp.embedded.rawValue
+    @AppStorage(SessionLog.defaultsKey, store: AppEnvironment.defaults) private var logSessions = false
     @StateObject private var login = LoginItemState()
     @StateObject private var sshInfo = SSHClientInfo()
 
@@ -226,7 +293,7 @@ struct SettingsFooter: View {
             }
             .help("Only installed terminals are listed. Supported: Terminal, iTerm2, Ghostty, kitty, WezTerm, Alacritty.")
             .onAppear {
-                // Saved terminal no longer installed → Terminal.app
+                // Saved terminal no longer installed → open in the app
                 terminal = TerminalApp.current.rawValue
             }
             if let path = sshInfo.path {
@@ -246,6 +313,26 @@ struct SettingsFooter: View {
                 Label("No ssh client found", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.red)
+            }
+            HStack(spacing: 6) {
+                Toggle("Log sessions", isOn: $logSessions)
+                    .fixedSize()
+                    // Other terminals run outside the app, their output is not available here
+                    .disabled(terminal != TerminalApp.embedded.rawValue)
+                    .help("Saves the output of each new session opened in ArtistSSH to its own file.")
+                Button {
+                    do {
+                        try SessionLog.createDirectory()
+                        NSWorkspace.shared.open(SessionLog.directory)
+                    } catch {
+                        Launcher.showError(error.localizedDescription)
+                    }
+                } label: {
+                    Image(systemName: "folder")
+                }
+                .buttonStyle(.borderless)
+                .help("Show Logs")
+                .accessibilityLabel(Text("Show Logs"))
             }
             Toggle("Launch at login", isOn: $login.enabled)
                 .fixedSize()
@@ -282,7 +369,8 @@ struct SettingsFooter: View {
         func width(_ s: String) -> CGFloat { textWidth(s) }
         let toggle = width(String(localized: "Launch at login")) + 22
         let picker = max(width(String(localized: "Open in")), TerminalApp.installed.map { popupWidth(for: $0.displayName) }.max() ?? 0)
-        return max(170, max(toggle, picker) + 2 * padding + 16)
+        let log = width(String(localized: "Log sessions")) + 22 + 26
+        return max(170, max(toggle, picker, log) + 2 * padding + 16)
     }()
 }
 

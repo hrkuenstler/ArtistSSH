@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH on ajakohane";
 "Version %@ is the newest version." = "Versioon %@ on uusim.";
 "Could Not Check for Updates" = "Uuenduste otsimine ebaõnnestus";
+"Disconnect" = "Katkesta ühendus";
+"Close" = "Sulge";
+"Connection closed" = "Ühendus suletud";
+"Settings" = "Seaded";
+"Sessions" = "Seansid";
+"%lld connection(s) are still open and will be closed." = "%lld ühendus(t) on veel avatud ja suletakse.";
+"Log sessions" = "Logi seansid";
+"Show Logs" = "Näita logisid";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Salvestab iga ArtistSSH-s avatud uue seansi väljundi eraldi faili.";
+"The log file could not be created:\n%@" = "Logifaili ei saanud luua:\n%@";

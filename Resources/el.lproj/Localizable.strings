@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "Το ArtistSSH είναι ενημερωμένο";
 "Version %@ is the newest version." = "Η έκδοση %@ είναι η πιο πρόσφατη.";
 "Could Not Check for Updates" = "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις";
+"Disconnect" = "Αποσύνδεση";
+"Close" = "Κλείσιμο";
+"Connection closed" = "Η σύνδεση έκλεισε";
+"Settings" = "Ρυθμίσεις";
+"Sessions" = "Συνεδρίες";
+"%lld connection(s) are still open and will be closed." = "%lld σύνδεση(-εις) είναι ακόμη ανοιχτές και θα κλείσουν.";
+"Log sessions" = "Καταγραφή συνεδριών";
+"Show Logs" = "Εμφάνιση αρχείων καταγραφής";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Αποθηκεύει την έξοδο κάθε νέας συνεδρίας που ανοίγει στο ArtistSSH σε ξεχωριστό αρχείο.";
+"The log file could not be created:\n%@" = "Δεν ήταν δυνατή η δημιουργία του αρχείου καταγραφής:\n%@";

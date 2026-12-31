@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "Tá ArtistSSH cothrom le dáta";
 "Version %@ is the newest version." = "Is é leagan %@ an leagan is nuaí.";
 "Could Not Check for Updates" = "Níorbh fhéidir seiceáil le haghaidh nuashonruithe";
+"Disconnect" = "Dícheangail";
+"Close" = "Dún";
+"Connection closed" = "Ceangal dúnta";
+"Settings" = "Socruithe";
+"Sessions" = "Seisiúin";
+"%lld connection(s) are still open and will be closed." = "Tá %lld ceangal fós oscailte agus dúnfar iad.";
+"Log sessions" = "Logáil seisiúin";
+"Show Logs" = "Taispeáin logaí";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Sábhálann sé aschur gach seisiúin nua a osclaítear in ArtistSSH ina chomhad féin.";
+"The log file could not be created:\n%@" = "Níorbh fhéidir an logchomhad a chruthú:\n%@";

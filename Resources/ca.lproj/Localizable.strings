@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH està actualitzat";
 "Version %@ is the newest version." = "La versió %@ és la més recent.";
 "Could Not Check for Updates" = "No s’han pogut cercar actualitzacions";
+"Disconnect" = "Desconnecta";
+"Close" = "Tanca";
+"Connection closed" = "Connexió tancada";
+"Settings" = "Configuració";
+"Sessions" = "Sessions";
+"%lld connection(s) are still open and will be closed." = "%lld connexió(ns) encara estan obertes i es tancaran.";
+"Log sessions" = "Registra les sessions";
+"Show Logs" = "Mostra els registres";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Desa la sortida de cada sessió nova oberta a ArtistSSH en un fitxer propi.";
+"The log file could not be created:\n%@" = "No s’ha pogut crear el fitxer de registre:\n%@";

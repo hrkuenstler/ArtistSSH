@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH je ažuran";
 "Version %@ is the newest version." = "Verzija %@ je najnovija.";
 "Could Not Check for Updates" = "Nije moguće potražiti ažuriranja";
+"Disconnect" = "Prekini vezu";
+"Close" = "Zatvori";
+"Connection closed" = "Veza je zatvorena";
+"Settings" = "Postavke";
+"Sessions" = "Sesije";
+"%lld connection(s) are still open and will be closed." = "Broj veza koje su još otvorene i bit će zatvorene: %lld.";
+"Log sessions" = "Bilježi sesije";
+"Show Logs" = "Prikaži zapisnike";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Sprema izlaz svake nove sesije otvorene u ArtistSSH-u u zasebnu datoteku.";
+"The log file could not be created:\n%@" = "Datoteku zapisnika nije bilo moguće stvoriti:\n%@";

@@ -1,6 +1,8 @@
 import AppKit
 
 enum TerminalApp: String, CaseIterable, Identifiable {
+    /// Terminal inside the main window, to the right of the connections
+    case embedded = "ArtistSSH"
     case terminal = "Terminal"
     case iterm = "iTerm"
     case ghostty = "Ghostty"
@@ -9,10 +11,18 @@ enum TerminalApp: String, CaseIterable, Identifiable {
     case alacritty = "Alacritty"
     var id: String { rawValue }
 
-    var displayName: String { self == .iterm ? "iTerm2" : rawValue }
+    var displayName: String {
+        switch self {
+        // The app only provides the terminal; the connection is made by the ssh client of the Mac
+        case .embedded: "macOS SSH"
+        case .iterm: "iTerm2"
+        default: rawValue
+        }
+    }
 
     private var bundleIDs: [String] {
         switch self {
+        case .embedded: []
         case .terminal: ["com.apple.Terminal"]
         case .iterm: ["com.googlecode.iterm2"]
         case .ghostty: ["com.mitchellh.ghostty"]
@@ -27,26 +37,28 @@ enum TerminalApp: String, CaseIterable, Identifiable {
         bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
     }
 
-    var isInstalled: Bool { appURL != nil }
+    var isInstalled: Bool { self == .embedded || self == .terminal || appURL != nil }
 
-    /// Only the installed terminals (Terminal.app is always included).
+    /// Only the installed terminals (ArtistSSH itself and Terminal.app are always included).
     static var installed: [TerminalApp] {
-        allCases.filter { $0 == .terminal || $0.isInstalled }
+        allCases.filter(\.isInstalled)
     }
 
-    static let defaultsKey = "terminalApp"
+    /// Not the key "terminalApp" of versions up to 1.2.4: they always stored a value there, which
+    /// would keep the terminal inside the app from becoming the default.
+    static let defaultsKey = "openIn"
 
-    /// Selected terminal; falls back to Terminal.app if it is not (or no longer) installed.
+    /// Selected terminal; falls back to the app itself if it is not (or no longer) installed.
     static var current: TerminalApp {
         if let saved = TerminalApp(rawValue: AppEnvironment.defaults.string(forKey: defaultsKey) ?? ""),
-           saved == .terminal || saved.isInstalled {
+           saved.isInstalled {
             return saved
         }
-        return .terminal
+        return .embedded
     }
 }
 
-/// Starts ssh in Terminal.app/iTerm2 (AppleScript) or in Ghostty, kitty, WezTerm, Alacritty (command line).
+/// Starts ssh in the app itself (SessionManager), in Terminal.app/iTerm2 (AppleScript) or in Ghostty, kitty, WezTerm, Alacritty (command line).
 @MainActor
 enum Launcher {
     static func connect(_ bookmark: Bookmark, design: TerminalDesign) {
@@ -58,13 +70,29 @@ enum Launcher {
             showError(String(localized: "Host and user must not start with “-”."))
             return
         }
+        if TerminalApp.current == .embedded {
+            SessionManager.shared.open(bookmark, design: design)
+            return
+        }
         run(bookmark.commandLine, appearance: design.appearance(title: bookmark.titleFromName ? bookmark.name : ""),
             keepOpen: !bookmark.closeOnExit)
     }
 
+    /// Runs a command that does not belong to a saved connection.
+    static func run(_ command: String, name: String, design: TerminalDesign, keepOpen: Bool = false) {
+        if TerminalApp.current == .embedded {
+            let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
+            SessionManager.shared.open(name: name,
+                                       command: keepOpen ? command + "; exec \(shellQuote(shell)) -l" : command,
+                                       design: design, closeOnExit: true)
+            return
+        }
+        run(command, appearance: design.appearance(title: name), keepOpen: keepOpen)
+    }
+
     /// keepOpen: only for terminals without AppleScript – starts a login shell after the command
     /// so the window stays open.
-    static func run(_ command: String, appearance a: TerminalAppearance = TerminalAppearance(), keepOpen: Bool = false) {
+    private static func run(_ command: String, appearance a: TerminalAppearance, keepOpen: Bool = false) {
         let app = TerminalApp.current
         if app != .terminal && app != .iterm {
             launchDirect(app, command: command, appearance: a, keepOpen: keepOpen)
@@ -202,7 +230,7 @@ enum Launcher {
             if a.columns > 0 { args += ["--config", "initial_cols=\(a.columns)"] }
             if a.rows > 0 { args += ["--config", "initial_rows=\(a.rows)"] }
             args += ["start", "--"] + run
-        case .terminal, .iterm:
+        case .embedded, .terminal, .iterm:
             return
         }
 

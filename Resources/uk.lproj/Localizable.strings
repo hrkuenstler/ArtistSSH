@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH оновлено до останньої версії";
 "Version %@ is the newest version." = "Версія %@ – найновіша.";
 "Could Not Check for Updates" = "Не вдалося перевірити оновлення";
+"Disconnect" = "Від’єднати";
+"Close" = "Закрити";
+"Connection closed" = "З’єднання закрито";
+"Settings" = "Параметри";
+"Sessions" = "Сеанси";
+"%lld connection(s) are still open and will be closed." = "Кількість відкритих з’єднань, які буде закрито: %lld.";
+"Log sessions" = "Записувати сеанси";
+"Show Logs" = "Показати журнали";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Зберігає вивід кожного нового сеансу, відкритого в ArtistSSH, в окремий файл.";
+"The log file could not be created:\n%@" = "Не вдалося створити файл журналу:\n%@";

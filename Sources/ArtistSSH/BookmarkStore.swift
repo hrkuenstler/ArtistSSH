@@ -131,8 +131,8 @@ final class BookmarkStore: ObservableObject {
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: "migratedFromLocalID"),
               let old = UserDefaults(suiteName: "local.artistssh") else { return }
-        for key in ["terminalApp", "defaultDesign"] where defaults.object(forKey: key) == nil {
-            if let value = old.object(forKey: key) { defaults.set(value, forKey: key) }
+        if defaults.object(forKey: "defaultDesign") == nil, let value = old.object(forKey: "defaultDesign") {
+            defaults.set(value, forKey: "defaultDesign")
         }
         defaults.set(true, forKey: "migratedFromLocalID")
     }
@@ -177,7 +177,7 @@ final class BookmarkStore: ObservableObject {
             Launcher.showError(String(localized: "Host and user must not start with “-”."))
             return
         }
-        Launcher.run("ssh -- " + shellQuote(host) + "; exit", appearance: defaultDesign.appearance(title: host))
+        Launcher.run("ssh -- " + shellQuote(host) + "; exit", name: host, design: defaultDesign)
     }
 
     func designBinding(for id: String) -> Binding<TerminalDesign>? {

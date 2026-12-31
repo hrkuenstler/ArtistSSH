@@ -5,7 +5,8 @@
 [English](README.md) · **Deutsch**
 
 SSH-Verbindungsmanager für macOS, nativ für Apple Silicon (arm64). Verbindungen speichern,
-gruppieren und mit einem Klick in Terminal oder iTerm2 öffnen. Nur SSH.
+gruppieren und mit einem Klick öffnen, direkt in der App oder in Terminal, iTerm2 und anderen.
+Nur SSH.
 
 ArtistSSH ist an JellyfiSSH angelehnt, das es für neue Macs nicht mehr gibt (nur Intel,
 läuft nur über Rosetta). Vorhandene JellyfiSSH-Bookmarks werden beim ersten Start
@@ -28,7 +29,12 @@ Apple Silicon · macOS 15 oder neuer · [alle Releases](https://github.com/hrkue
 - Import: legt aus den `Host`-Einträgen in `~/.ssh/config` Verbindungen an (HostName, User,
   Port, IdentityFile und Forwards werden übernommen, andere Optionen als `-o Key=Value`);
   vorhandene JellyfiSSH-Bookmarks lassen sich ebenfalls importieren
-- Öffnet Verbindungen in Terminal, iTerm2, Ghostty, kitty, WezTerm oder Alacritty; angeboten
+- Eingebautes Terminal: Verbindungen öffnen sich im Hauptfenster rechts neben der Liste. Mehrere
+  Verbindungen können gleichzeitig offen sein (eine je gespeicherter Verbindung); ein grüner
+  Punkt markiert offene, ein Umschalter wechselt zwischen Terminal und Einstellungen.
+- Sitzungs-Logs: Ist „Sitzungen protokollieren“ an, wird jede neue Sitzung im eingebauten
+  Terminal als Text in einer eigenen Datei `<Name>-<Datum>_<Uhrzeit>.log` gespeichert
+- Öffnet Verbindungen alternativ in Terminal, iTerm2, Ghostty, kitty, WezTerm oder Alacritty; angeboten
   werden nur installierte Terminals. Der verwendete ssh-Client (Pfad und Version) wird angezeigt.
 - Option „Bei Anmeldung starten“
 - In 28 europäischen Sprachen (alle EU-Amtssprachen sowie Norwegisch, Isländisch, Ukrainisch und
@@ -44,6 +50,8 @@ wird über Designs festgelegt:
   140×40) und **Terminal-Profil** (lässt das Terminal unverändert)
 - Eigene Designs entstehen als Kopie eines vorhandenen Designs oder aus einer Farbvorlage,
   mit Live-Vorschau und „Im Terminal testen“
+- Im eingebauten Terminal gelten Farben und Schrift; die Größe folgt dem Fenster, fette Schrift
+  hat keine eigene Farbe und Basisprofile werden nicht verwendet.
 - Ein Design ist das globale Standard-Design (Stern). Jede Verbindung nutzt entweder den
   Standard oder ein fest zugeordnetes Design.
 
@@ -86,6 +94,11 @@ Code in sie einschleusen. Sie fragt nur nach der Erlaubnis, Terminal bzw. iTerm2
   ssh config ungeprüft importieren).
 - Host und Benutzer dürfen nicht mit `-` beginnen, damit sie nicht als ssh-Optionen
   gelesen werden.
+- Im eingebauten Terminal können Server die Zwischenablage weder lesen noch beschreiben (OSC 52),
+  und es werden nur Web- und Mail-Links geöffnet.
+- Sitzungs-Logs sind standardmäßig aus. Sie enthalten alles, was der Server ausgibt, also evtl.
+  auch Vertrauliches, und sind nur für dein Benutzerkonto lesbar. Eingaben ohne Echo, z.B.
+  Passwörter, werden nicht protokolliert.
 - Die einzige Netzwerkverbindung der App selbst ist die Update-Prüfung, siehe unten.
 
 ## Netzwerkverbindungen
@@ -98,9 +111,10 @@ ArtistSSH selbst verbindet sich mit genau einer Adresse:
 
 Außerdem:
 
-- **Deine SSH-Server**: Beim Verbinden startet ArtistSSH `ssh` in deinem Terminal, und `ssh`
-  verbindet sich mit dem eingetragenen Host (bzw. über `ProxyJump`/`ProxyCommand` aus deiner
-  ssh config). ArtistSSH selbst ist an dieser Verbindung nicht beteiligt.
+- **Deine SSH-Server**: Beim Verbinden startet ArtistSSH `ssh` (im eingebauten oder im
+  gewählten Terminal), und `ssh` verbindet sich mit dem eingetragenen Host (bzw. über `ProxyJump`/`ProxyCommand` aus deiner
+  ssh config). ArtistSSH selbst baut dafür keine Netzwerkverbindung auf; das eingebaute Terminal
+  zeigt nur die Ausgabe von `ssh` an.
 - **Dein Browser**: „Herunterladen“ im Update-Hinweis öffnet die Release-Seite auf
   `github.com`, nur wenn du darauf klickst.
 - **macOS**: Beim ersten Start prüft Gatekeeper die heruntergeladene App ggf. bei Apple. Das
@@ -124,7 +138,11 @@ make clean
 swift scripts/make-icon.swift   # App-Icon neu erzeugen (Resources/AppIcon.icns)
 ```
 
-Beim ersten Verbinden fragt macOS, ob ArtistSSH Terminal bzw. iTerm2 steuern darf.
+Beim Bauen wird der Terminal-Emulator [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) von
+GitHub geladen (Version festgelegt in `Package.resolved`).
+
+Wer Verbindungen in Terminal oder iTerm2 öffnet, wird von macOS einmal gefragt, ob ArtistSSH sie
+steuern darf.
 Ghostty, kitty, WezTerm und Alacritty werden über Kommandozeilen-Optionen gestartet;
 Terminal-Profile (Basis-Profil) gelten nur für Terminal und iTerm2.
 Das lässt sich unter Systemeinstellungen › Datenschutz & Sicherheit › Automation ändern.
@@ -133,6 +151,9 @@ Das lässt sich unter Systemeinstellungen › Datenschutz & Sicherheit › Autom
 
 `~/Library/Application Support/ArtistSSH/`: `bookmarks.json` (Verbindungen) und
 `designs.json` (eigene Designs)
+
+`~/Library/Logs/ArtistSSH/`: Sitzungs-Logs. Sie werden nie überschrieben oder automatisch gelöscht.
+Vollbildprogramme wie vim, htop oder tmux erscheinen nur als `[full-screen program]`.
 
 ## Lokalisierung
 
@@ -158,4 +179,5 @@ oder Wunsch). Deutsch oder Englisch ist beides in Ordnung.
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE). Das eingebaute Terminal nutzt [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm)
+(MIT); die Lizenz liegt der App bei.

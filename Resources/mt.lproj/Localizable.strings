@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH huwa aġġornat";
 "Version %@ is the newest version." = "Il-verżjoni %@ hija l-aktar ġdida.";
 "Could Not Check for Updates" = "Ma setax isir iċ-ċekk għal aġġornamenti";
+"Disconnect" = "Skonnettja";
+"Close" = "Agħlaq";
+"Connection closed" = "Il-konnessjoni ngħalqet";
+"Settings" = "Settings";
+"Sessions" = "Sessjonijiet";
+"%lld connection(s) are still open and will be closed." = "%lld konnessjoni(jiet) għadhom miftuħa u se jingħalqu.";
+"Log sessions" = "Irreġistra s-sessjonijiet";
+"Show Logs" = "Uri r-reġistri";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Isalva l-output ta’ kull sessjoni ġdida miftuħa f’ArtistSSH f’fajl għaliha.";
+"The log file could not be created:\n%@" = "Il-fajl tar-reġistru ma setax jinħoloq:\n%@";

@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH er uppfært";
 "Version %@ is the newest version." = "Útgáfa %@ er nýjasta útgáfan.";
 "Could Not Check for Updates" = "Ekki tókst að leita að uppfærslum";
+"Disconnect" = "Aftengja";
+"Close" = "Loka";
+"Connection closed" = "Tengingu lokað";
+"Settings" = "Stillingar";
+"Sessions" = "Lotur";
+"%lld connection(s) are still open and will be closed." = "%lld tenging(ar) eru enn opnar og verður lokað.";
+"Log sessions" = "Skrá lotur";
+"Show Logs" = "Sýna annála";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Vistar úttak hverrar nýrrar lotu sem er opnuð í ArtistSSH í eigin skrá.";
+"The log file could not be created:\n%@" = "Ekki tókst að búa til annálsskrána:\n%@";

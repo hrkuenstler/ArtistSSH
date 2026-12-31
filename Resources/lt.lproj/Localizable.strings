@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH yra naujausias";
 "Version %@ is the newest version." = "Versija %@ yra naujausia.";
 "Could Not Check for Updates" = "Nepavyko patikrinti, ar yra naujinių";
+"Disconnect" = "Atsijungti";
+"Close" = "Uždaryti";
+"Connection closed" = "Ryšys uždarytas";
+"Settings" = "Nustatymai";
+"Sessions" = "Seansai";
+"%lld connection(s) are still open and will be closed." = "Dar atvirų ryšių, kurie bus uždaryti: %lld.";
+"Log sessions" = "Registruoti seansus";
+"Show Logs" = "Rodyti žurnalus";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Kiekvieno naujo ArtistSSH atidaryto seanso išvestį įrašo į atskirą failą.";
+"The log file could not be created:\n%@" = "Nepavyko sukurti žurnalo failo:\n%@";

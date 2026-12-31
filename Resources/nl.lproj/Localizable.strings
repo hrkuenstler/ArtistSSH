@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "ArtistSSH is bijgewerkt";
 "Version %@ is the newest version." = "Versie %@ is de nieuwste versie.";
 "Could Not Check for Updates" = "Kan niet naar updates zoeken";
+"Disconnect" = "Verbreek verbinding";
+"Close" = "Sluit";
+"Connection closed" = "Verbinding gesloten";
+"Settings" = "Instellingen";
+"Sessions" = "Sessies";
+"%lld connection(s) are still open and will be closed." = "%lld verbinding(en) zijn nog open en worden gesloten.";
+"Log sessions" = "Sessies loggen";
+"Show Logs" = "Toon logs";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Bewaart de uitvoer van elke nieuwe sessie die in ArtistSSH wordt geopend in een eigen bestand.";
+"The log file could not be created:\n%@" = "Het logbestand kon niet worden aangemaakt:\n%@";

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct ArtistSSHApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = BookmarkStore()
 
     init() {
@@ -14,7 +15,7 @@ struct ArtistSSHApp: App {
                 .environmentObject(store)
                 .frame(minWidth: 680, minHeight: 420)
         }
-        .defaultSize(width: 820, height: 620)
+        .defaultSize(width: 1100, height: 700)
         .commands {
             // "Check for Updates…" in the ArtistSSH menu, below "About ArtistSSH"
             CommandGroup(after: .appInfo) { UpdateMenuItems() }
@@ -58,7 +59,10 @@ struct MenuContent: View {
             Divider()
             Menu("~/.ssh/config") {
                 ForEach(configHosts, id: \.self) { host in
-                    Button(host) { store.connectConfigHost(host) }
+                    Button(host) {
+                        store.connectConfigHost(host)
+                        showEmbeddedTerminal()
+                    }
                 }
             }
         }
@@ -83,7 +87,17 @@ struct MenuContent: View {
     @ViewBuilder
     private func bookmarkButtons(_ list: [Bookmark]) -> some View {
         ForEach(list) { b in
-            Button(b.name) { store.connect(b) }
+            Button(b.name) {
+                store.connect(b)
+                showEmbeddedTerminal()
+            }
         }
+    }
+
+    /// Connections opened in the app need the main window.
+    private func showEmbeddedTerminal() {
+        guard TerminalApp.current == .embedded else { return }
+        openWindow(id: "manager")
+        NSApp.activate()
     }
 }

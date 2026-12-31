@@ -123,3 +123,13 @@
 "ArtistSSH Is Up to Date" = "Az ArtistSSH naprakész";
 "Version %@ is the newest version." = "A(z) %@ verzió a legújabb.";
 "Could Not Check for Updates" = "Nem sikerült frissítéseket keresni";
+"Disconnect" = "Bontás";
+"Close" = "Bezárás";
+"Connection closed" = "A kapcsolat lezárult";
+"Settings" = "Beállítások";
+"Sessions" = "Munkamenetek";
+"%lld connection(s) are still open and will be closed." = "%lld kapcsolat még nyitva van, és be lesz zárva.";
+"Log sessions" = "Munkamenetek naplózása";
+"Show Logs" = "Naplók megjelenítése";
+"Saves the output of each new session opened in ArtistSSH to its own file." = "Az ArtistSSH-ban megnyitott minden új munkamenet kimenetét külön fájlba menti.";
+"The log file could not be created:\n%@" = "A naplófájlt nem sikerült létrehozni:\n%@";
