@@ -16,7 +16,7 @@ automatisch übernommen.
 
 Apple Silicon · macOS 15 oder neuer · [alle Releases](https://github.com/hrkuenstler/ArtistSSH/releases)
 
-<img src="docs/screenshot.png" width="820" alt="ArtistSSH-Hauptfenster mit Verbindungen in den Gruppen Home und Work">
+<img src="docs/screenshot.png" width="820" alt="ArtistSSH-Hauptfenster: Verbindungen in den Gruppen Home und Work, daneben eine offene Verbindung im eingebauten Terminal">
 
 ## Funktionen
 

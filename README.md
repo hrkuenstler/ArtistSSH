@@ -16,7 +16,7 @@ launch.
 
 Apple Silicon · macOS 15 or later · [all releases](https://github.com/hrkuenstler/ArtistSSH/releases)
 
-<img src="docs/screenshot.png" width="820" alt="ArtistSSH main window with connections grouped into Home and Work">
+<img src="docs/screenshot.png" width="820" alt="ArtistSSH main window: connections grouped into Home and Work, with an open connection in the built-in terminal">
 
 ## Features
 
